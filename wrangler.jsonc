@@ -3,6 +3,10 @@
   "name": "minecraft-server-website",
   "main": "worker/chat-worker.js",
   "compatibility_date": "2026-01-01",
+  "keep_vars": true,
+  "vars": {
+    "DISCORD_CHANNEL_ID": "1543690564849901588"
+  },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",

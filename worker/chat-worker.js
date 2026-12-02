@@ -115,8 +115,11 @@ export default {
     if (request.method !== 'GET') {
       return new Response(JSON.stringify({ error: 'method_not_allowed' }), { status: 405, headers });
     }
-    if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_CHANNEL_ID) {
-      return new Response(JSON.stringify({ error: 'worker_not_configured' }), { status: 500, headers });
+    const missing = [];
+    if (!env.DISCORD_BOT_TOKEN) missing.push('DISCORD_BOT_TOKEN');
+    if (!env.DISCORD_CHANNEL_ID) missing.push('DISCORD_CHANNEL_ID');
+    if (missing.length > 0) {
+      return new Response(JSON.stringify({ error: 'worker_not_configured', missing }), { status: 500, headers });
     }
 
     // Cache 4 detik di edge Cloudflare supaya tidak kena rate-limit Discord API
