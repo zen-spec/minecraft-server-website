@@ -3,1199 +3,369 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LunexSMP - Server Minecraft Economy &amp; Crystal PvP Indonesia</title>
-  <meta name="description" content="Server Minecraft Indonesia bertema Economy PvP dan Crystal PvP (CPvP). Tanpa delay kristal buatan, stacking spawner, pasar /ah dan /orders. Mendukung Java, Pojav, dan Bedrock.">
-  <meta name="theme-color" content="#11100f">
+  <title>LunexSMP · Server Minecraft Economy & Crystal PvP Indonesia</title>
+  <meta name="description" content="LunexSMP: server Minecraft Indonesia untuk Crystal PvP dan ekonomi antar pemain. Bisa dari Java, PojavLauncher, dan Bedrock. IP: play.lunexsmp.my.id">
+  <meta name="theme-color" content="#10131b">
+  <meta property="og:title" content="LunexSMP · Economy & Crystal PvP">
+  <meta property="og:description" content="Server Minecraft Indonesia. Java & Bedrock. IP: play.lunexsmp.my.id">
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2311100f'/%3E%3Crect x='0' y='0' width='32' height='4' fill='%23c73216'/%3E%3Ctext x='5' y='24' font-family='Arial Narrow, sans-serif' font-weight='900' font-size='18' fill='%23f3efe6'%3ELX%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="images/crystal.svg">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Rubik:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
-  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+  <a href="#main" class="skip-link">Lewati ke konten</a>
 
-  <header class="site-header" id="site-header">
-    <div class="container header-bar">
-      <a href="#beranda" class="wordmark" aria-label="LunexSMP Beranda">
-        <span class="wordmark-main">LUNEXSMP</span>
-        <span class="wordmark-sub">ID</span>
+  <header class="topbar" id="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#top" class="logo" aria-label="LunexSMP, ke atas">
+        <img src="images/crystal.svg" alt="" width="28" height="28" class="px">
+        <span>LunexSMP</span>
       </a>
 
-      <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="primary-nav">
-        <span class="menu-bars" aria-hidden="true">
-          <span class="menu-bar"></span>
-          <span class="menu-bar"></span>
-          <span class="menu-bar"></span>
-        </span>
-        <span>Menu</span>
-      </button>
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
 
-      <nav class="primary-nav" id="primary-nav" aria-label="Navigasi Utama">
-        <ul class="nav-list">
-          <li><a href="#beranda" class="nav-link">Beranda</a></li>
-          <li><a href="#mekanik" class="nav-link">Mekanik</a></li>
-          <li><a href="#perintah" class="nav-link">Command</a></li>
-          <li><a href="#rank" class="nav-link">Rank</a></li>
-          <li><a href="#aturan" class="nav-link">Aturan</a></li>
-          <li><a href="#gabung" class="nav-link">Cara Masuk</a></li>
-        </ul>
-        <a href="https://dc.lunexsmp.my.id" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-compact" id="nav-discord-link">
-          Discord Resmi
-        </a>
+      <nav class="nav" id="nav" aria-label="Navigasi">
+        <a href="#fitur">Fitur</a>
+        <a href="#command">Command</a>
+        <a href="#rank">Rank</a>
+        <a href="#aturan">Aturan</a>
+        <a href="#cara-masuk">Cara masuk</a>
+        <a href="https://dc.lunexsmp.my.id" target="_blank" rel="noopener noreferrer" class="btn btn-green btn-sm" id="nav-discord">Discord</a>
       </nav>
     </div>
   </header>
 
-  <main id="main-content">
+  <main id="main">
 
-    <!-- 1. HERO SPLIT -->
-    <section class="hero-section" id="beranda" aria-labelledby="hero-title">
-      <div class="container hero-grid">
-
-        <div class="hero-editorial">
-          <p class="hero-dateline">
-            <span class="dateline-accent">LUNEXSMP SERVER</span>
-            <span>/</span>
-            <span>ECONOMY &amp; CRYSTAL PVP INDONESIA</span>
-          </p>
-
+    <!-- Hero -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div class="hero-text">
           <h1 id="hero-title" class="hero-title">
-            ADU MEKANIK <span class="accent-word">CRYSTAL PVP</span> &amp; PUTAR EKONOMI PASAR PEMAIN.
+            LunexSMP
+            <span class="splash" id="splash" aria-hidden="true">Crystal tanpa delay!</span>
           </h1>
-
           <p class="hero-lead">
-            Pasang dan pukul End Crystal tanpa jeda tambahan plugin. Kumpulkan modal dari spawner bertumpuk, jual beli terbuka lewat <code class="inline-cmd">/ah</code> serta <code class="inline-cmd">/orders</code>, lalu uji perlengkapanmu di arena 1v1 maupun wilderness.
+            Server Minecraft Indonesia buat yang suka <strong>Crystal PvP</strong> dan dagang sama pemain lain.
+            Masuk dari Java, PojavLauncher, atau Bedrock di HP.
           </p>
 
-          <div class="hero-actions-inline">
-            <a href="#gabung" class="btn btn-primary" id="hero-join-cta">Panduan Masuk Server</a>
-            <a href="#rank" class="btn btn-ghost" id="hero-rank-cta">Lihat Katalog Rank</a>
+          <div class="ip-box">
+            <div class="ip-tabs" role="tablist" aria-label="Pilih edisi">
+              <button type="button" role="tab" class="ip-tab" id="ip-tab-java" aria-selected="true" data-edition="java">Java / Pojav</button>
+              <button type="button" role="tab" class="ip-tab" id="ip-tab-bedrock" aria-selected="false" data-edition="bedrock">Bedrock</button>
+            </div>
+            <div class="ip-row" data-edition-panel="java">
+              <code class="ip-text">play.lunexsmp.my.id</code>
+              <button type="button" class="btn btn-green js-copy" data-copy="play.lunexsmp.my.id" id="copy-ip-java">Salin IP</button>
+            </div>
+            <div class="ip-row" data-edition-panel="bedrock" hidden>
+              <code class="ip-text">play.lunexsmp.my.id <span class="port">port 19132</span></code>
+              <span class="ip-btns">
+                <button type="button" class="btn btn-green js-copy" data-copy="play.lunexsmp.my.id" id="copy-ip-bedrock">Salin IP</button>
+                <button type="button" class="btn btn-stone js-copy" data-copy="19132" id="copy-port-bedrock">Salin port</button>
+              </span>
+            </div>
           </div>
 
-          <div class="specs-ledger" aria-label="Spesifikasi Teknis Server">
-            <div class="spec-cell">
-              <span class="spec-key">Versi Klien</span>
-              <span class="spec-val">Minecraft 1.20 s/d 1.21+</span>
-            </div>
-            <div class="spec-cell">
-              <span class="spec-key">Lintas Platform</span>
-              <span class="spec-val">Java, PojavLauncher, &amp; Bedrock</span>
-            </div>
-            <div class="spec-cell">
-              <span class="spec-key">Sistem Tempur</span>
-              <span class="spec-val">Combat Tag Aktif (Keluar = Mati)</span>
-            </div>
-            <div class="spec-cell">
-              <span class="spec-key">Proteksi Arena</span>
-              <span class="spec-val">Anti-Cheat &amp; Moderasi Tiket</span>
-            </div>
-          </div>
+          <p class="hero-meta">Versi 1.20 – 1.21+ · Gratis · Ada anti-cheat</p>
         </div>
 
-        <aside class="connection-board" aria-labelledby="conn-board-title">
-          <div class="board-header">
-            <h2 id="conn-board-title" class="board-title">Papan Koneksi &amp; Status Live</h2>
-            <span class="board-meta-time" id="status-updated-at">Memuat...</span>
-          </div>
-
-          <div class="telemetry-block" aria-live="polite">
-            <div class="telemetry-top">
-              <div class="status-line">
-                <span class="status-dot is-loading" id="status-dot" aria-hidden="true"></span>
-                <span class="status-label" id="status-text">Mengecek status play.lunexsmp.my.id...</span>
+        <!-- Server list entry, like the in-game Multiplayer screen -->
+        <div class="server-card" aria-live="polite" aria-labelledby="server-name">
+          <p class="server-card-label">Status server</p>
+          <div class="server-entry">
+            <img src="images/crystal.svg" alt="" class="server-icon px" id="server-icon" width="64" height="64">
+            <div class="server-body">
+              <div class="server-line">
+                <span class="server-name" id="server-name">LunexSMP</span>
+                <span class="server-count" id="player-count">…</span>
+                <span class="ping" id="ping" data-state="loading" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i><i></i>
+                </span>
               </div>
-              <button type="button" class="btn-refresh" id="btn-refresh-status" aria-label="Segarkan status server sekarang">
-                <svg class="icon-spin" id="icon-refresh-svg" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="M21 3v6h-6M3 21v-6h6M3.5 9a9 9 0 0 1 14.8-3.4L21 9M20.5 15a9 9 0 0 1-14.8 3.4L3 15"/>
-                </svg>
-                <span>Segarkan</span>
-              </button>
-            </div>
-
-            <div class="telemetry-stats-row">
-              <span class="telemetry-count" id="player-count">Menghubungi API publik...</span>
-              <span class="telemetry-sub" id="server-version-label">Java &amp; Bedrock</span>
-            </div>
-
-            <div class="capacity-meter" role="progressbar" aria-label="Kapasitas pemain online" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="capacity-track">
-              <div class="capacity-bar" id="capacity-fill"></div>
-            </div>
-
-            <div class="telemetry-error-box" id="telemetry-error-box" hidden>
-              <span id="telemetry-error-msg">Gagal mengambil respons dari API status publik.</span>
-              <button type="button" class="btn btn-compact" id="btn-retry-status">Coba Lagi</button>
+              <p class="server-motd" id="server-motd">Lagi ngecek server…</p>
             </div>
           </div>
 
-          <!-- Java Copy Row -->
-          <div class="conn-edition-block">
-            <div class="edition-head">
-              <span class="edition-tag">Java Edition &amp; Pojav</span>
-              <span class="edition-note">Port bawaan: 25565</span>
-            </div>
-            <div class="copy-field-row">
-              <div class="address-box">
-                <span class="address-caption">Server Address</span>
-                <code class="address-value" id="java-ip-display">play.lunexsmp.my.id</code>
-              </div>
-              <button type="button" class="btn btn-primary btn-compact js-copy-btn" id="btn-copy-java-hero" data-copy="play.lunexsmp.my.id" data-label="Salin IP Java">
-                Salin IP Java
-              </button>
-            </div>
+          <div class="online-heads" id="online-heads" hidden>
+            <p class="online-heads-label">Yang lagi main</p>
+            <ul class="heads" id="heads-list"></ul>
           </div>
 
-          <!-- Bedrock Split Copy Rows -->
-          <div class="conn-edition-block">
-            <div class="edition-head">
-              <span class="edition-tag">Bedrock / Pocket (HP &amp; Win10)</span>
-              <span class="edition-note">Isi kolom terpisah</span>
-            </div>
-            <div class="copy-field-row">
-              <div class="address-box">
-                <span class="address-caption">Server Address</span>
-                <code class="address-value">play.lunexsmp.my.id</code>
-              </div>
-              <button type="button" class="btn btn-ghost btn-compact js-copy-btn" id="btn-copy-bedrock-host" data-copy="play.lunexsmp.my.id" data-label="Salin Host">
-                Salin Host
-              </button>
-            </div>
-            <div class="copy-field-row">
-              <div class="address-box">
-                <span class="address-caption">Port Bedrock</span>
-                <code class="address-value">19132</code>
-              </div>
-              <button type="button" class="btn btn-ghost btn-compact js-copy-btn" id="btn-copy-bedrock-port" data-copy="19132" data-label="Salin Port">
-                Salin Port
-              </button>
-            </div>
+          <div class="server-foot">
+            <span id="status-time">&nbsp;</span>
+            <button type="button" class="link-btn" id="btn-refresh">Cek ulang</button>
           </div>
-        </aside>
+        </div>
+      </div>
 
+      <div class="terrain" aria-hidden="true"></div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="fitur" aria-labelledby="fitur-title">
+      <div class="wrap">
+        <h2 id="fitur-title" class="h2">Isinya apa aja?</h2>
+        <p class="lead">Fokusnya dua: PvP pakai kristal, dan duit yang muter antar pemain.</p>
+
+        <div class="features">
+          <article class="feature feature-big">
+            <span class="slot slot-lg"><img src="images/crystal.svg" alt="" class="px" width="48" height="48"></span>
+            <div>
+              <h3>Crystal PvP & duel 1v1</h3>
+              <p>
+                Pasang dan pecahin End Crystal tanpa cooldown tambahan dari plugin. Respawn Anchor juga jalan normal.
+                Mau latihan tanpa risiko kehilangan armor? Ketik <code>/duels</code> dan masuk antrean.
+              </p>
+              <p class="note">Keluar pas lagi kena combat tag = mati di tempat, barangmu jatuh semua.</p>
+            </div>
+          </article>
+
+          <article class="feature feature-big">
+            <span class="slot slot-lg"><img src="images/chest.svg" alt="" class="px" width="48" height="48"></span>
+            <div>
+              <h3>Pasar pemain</h3>
+              <p>
+                Harga ditentukan pemain, bukan admin. Taruh barang di <code>/ah</code> (lelang), atau pasang permintaan beli di
+                <code>/orders</code> biar barangnya datang sendiri walaupun kamu lagi off.
+              </p>
+              <p class="note">Mau cepat? <code>/sellall</code> langsung jual isi tas ke server.</p>
+            </div>
+          </article>
+
+          <article class="feature">
+            <span class="slot"><img src="images/spawner.svg" alt="" class="px" width="32" height="32"></span>
+            <div>
+              <h3>Spawner bisa ditumpuk</h3>
+              <p>Banyak spawner di satu blok. Drop-nya ikut berlipat, tapi gak bikin lag. Atur lewat <code>/spawner</code>.</p>
+            </div>
+          </article>
+
+          <article class="feature">
+            <span class="slot"><img src="images/shard.svg" alt="" class="px" width="32" height="32"></span>
+            <div>
+              <h3>Shard</h3>
+              <p>Mata uang kedua selain duit biasa. Ditukar di <code>/shard</code> buat gear PvP dan item khusus.</p>
+            </div>
+          </article>
+
+          <article class="feature">
+            <span class="slot"><img src="images/sword.svg" alt="" class="px" width="32" height="32"></span>
+            <div>
+              <h3>Team</h3>
+              <p>Bikin tim sama teman, punya chat sendiri dan titik home bareng. Mulai dari <code>/team</code>.</p>
+            </div>
+          </article>
+
+          <article class="feature">
+            <span class="slot"><img src="images/pickaxe.svg" alt="" class="px" width="32" height="32"></span>
+            <div>
+              <h3>RTP & banyak home</h3>
+              <p><code>/rtp</code> lempar kamu ke daratan aman (bukan laut atau lava). Jumlah <code>/sethome</code> naik sesuai rank.</p>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <!-- 2. MEKANIK INTI -->
-    <section class="mechanics-section" id="mekanik" aria-labelledby="mechanics-title">
-      <div class="container">
+    <!-- Commands -->
+    <section class="section section-alt" id="command" aria-labelledby="command-title">
+      <div class="wrap">
+        <h2 id="command-title" class="h2">Command</h2>
+        <p class="lead">Lupa command? Cari di sini, klik buat nyalin. Tekan <kbd>/</kbd> buat langsung ngetik.</p>
 
-        <div class="section-intro-split">
-          <div>
-            <span class="section-index">[01 / SISTEM PERMAINAN]</span>
-            <h2 id="mechanics-title" class="section-title">MEKANIK COMBAT, PASAR, &amp; SURVIVAL</h2>
+        <div class="chat">
+          <label for="cmd-search" class="sr-only">Cari command</label>
+          <div class="chat-input">
+            <span aria-hidden="true">/</span>
+            <input type="search" id="cmd-search" placeholder="jual, rtp, repair…" autocomplete="off" spellcheck="false">
           </div>
-          <p class="section-summary">
-            Tidak ada gimmick berlebihan. Fokus LunexSMP ada di dua hal: duel kristal yang responsif dan perputaran uang antar pemain yang hidup setiap hari.
-          </p>
+
+          <div class="chips" role="group" aria-label="Kategori">
+            <button type="button" class="chip" data-cat="all" aria-pressed="true">Semua</button>
+            <button type="button" class="chip" data-cat="economy" aria-pressed="false">Ekonomi</button>
+            <button type="button" class="chip" data-cat="pvp" aria-pressed="false">PvP</button>
+            <button type="button" class="chip" data-cat="survival" aria-pressed="false">Survival</button>
+            <button type="button" class="chip" data-cat="rank" aria-pressed="false">Khusus rank</button>
+          </div>
+
+          <ul class="cmd-list" id="cmd-list">
+            <li data-cat="economy" data-k="lelang pasar jual beli auction"><button type="button" class="cmd js-copy" data-copy="/ah"><code>/ah</code><span>Buka lelang. Beli atau jual barang ke pemain lain.</span></button></li>
+            <li data-cat="economy" data-k="buy order pesanan beli"><button type="button" class="cmd js-copy" data-copy="/orders"><code>/orders</code><span>Pasang pesanan beli: barang apa, berapa banyak, harga berapa.</span></button></li>
+            <li data-cat="economy" data-k="kristal toko mata uang"><button type="button" class="cmd js-copy" data-copy="/shard"><code>/shard</code><span>Cek saldo Shard dan buka tokonya.</span></button></li>
+            <li data-cat="economy" data-k="jual tangan"><button type="button" class="cmd js-copy" data-copy="/sellhand"><code>/sellhand</code><span>Jual item yang lagi dipegang (plus bonus rank).</span></button></li>
+            <li data-cat="economy" data-k="jual semua tas inventaris"><button type="button" class="cmd js-copy" data-copy="/sellall"><code>/sellall</code><span>Jual semua yang bisa dijual di tas.</span></button></li>
+            <li data-cat="pvp" data-k="arena 1v1 cpvp latihan tanding"><button type="button" class="cmd js-copy" data-copy="/duels"><code>/duels</code><span>Antre 1v1, tantang orang, atau nonton duel.</span></button></li>
+            <li data-cat="survival" data-k="mob tumpuk stack grinding"><button type="button" class="cmd js-copy" data-copy="/spawner"><code>/spawner</code><span>Atur tumpukan spawner di base.</span></button></li>
+            <li data-cat="survival" data-k="klan teman chat markas"><button type="button" class="cmd js-copy" data-copy="/team"><code>/team</code><span>Bikin tim, undang teman, chat tim, home tim.</span></button></li>
+            <li data-cat="survival" data-k="random teleport acak wilderness"><button type="button" class="cmd js-copy" data-copy="/rtp"><code>/rtp</code><span>Teleport acak ke daratan aman.</span></button></li>
+            <li data-cat="survival" data-k="simpan rumah koordinat base"><button type="button" class="cmd js-copy" data-copy="/sethome"><code>/sethome</code><span>Simpan posisi sekarang jadi home.</span></button></li>
+            <li data-cat="survival" data-k="pulang kembali markas"><button type="button" class="cmd js-copy" data-copy="/home"><code>/home</code><span>Balik ke home yang udah disimpan.</span></button></li>
+            <li data-cat="survival" data-k="teleport teman pemain"><button type="button" class="cmd js-copy" data-copy="/tpa"><code>/tpa</code><span>Minta teleport ke pemain lain.</span></button></li>
+            <li data-cat="rank" data-k="ender chest nova"><button type="button" class="cmd js-copy" data-copy="/ec"><code>/ec</code><span>Buka Ender Chest dari mana aja. <em>Nova ke atas</em></span></button></li>
+            <li data-cat="rank" data-k="craft meja kerja crafting nova+"><button type="button" class="cmd js-copy" data-copy="/wb"><code>/wb</code><span>Crafting table portabel. <em>Nova+ ke atas</em></span></button></li>
+            <li data-cat="rank" data-k="paron enchant apex"><button type="button" class="cmd js-copy" data-copy="/anvil"><code>/anvil</code><span>Anvil portabel. <em>Apex ke atas</em></span></button></li>
+            <li data-cat="rank" data-k="perbaiki durabilitas armor vortex"><button type="button" class="cmd js-copy" data-copy="/repair"><code>/repair</code><span>Benerin item di tangan tanpa XP. <em>Vortex ke atas</em></span></button></li>
+          </ul>
+
+          <p class="cmd-empty" id="cmd-empty" hidden>Gak ketemu. Coba kata lain, atau <button type="button" class="link-btn" id="cmd-reset">tampilkan semua</button>.</p>
         </div>
-
-        <!-- Ledger 01: CPvP + Honest Screenshot Slot -->
-        <article class="ledger-row">
-          <div>
-            <span class="ledger-num">BAGIAN 01.1 // COMBAT</span>
-            <h3 class="ledger-heading">Crystal PvP &amp; Arena Latihan 1v1</h3>
-            <p class="ledger-copy">
-              Server disetel agar peletakan obsidian, End Crystal, dan ledakan Respawn Anchor berjalan mulus mengikuti ritme tanganmu. Mau pemanasan tanpa takut kehilangan armor utama? Masuk ke antrean duel kapan saja.
-            </p>
-            <ul class="fact-list">
-              <li>
-                <strong>Tanpa Cooldown Kristal Buatan:</strong> Hit registrasi dan peletakan kristal dibiarkan murni untuk kombo cepat.
-              </li>
-              <li>
-                <strong>Menu <code class="inline-cmd">/duels</code> Terpisah:</strong> Tantang pemain spesifik atau masuk antrean 1v1 di arena khusus tanpa merusak blok dunia utama.
-              </li>
-              <li>
-                <strong>Hukuman Combat-Log Otomatis:</strong> Begitu terkena serangan lawan, status tempur menyala. Keluar paksa dari server langsung menjatuhkan seluruh isi inventaris di tempat.
-              </li>
-            </ul>
-          </div>
-
-          <figure class="honest-shot-frame" aria-label="Tempat tangkapan layar asli arena LunexSMP">
-            <div class="shot-frame-top">
-              <span>[DOKUMENTASI ARENA IN-GAME]</span>
-              <span>16:9 / F2 CAPTURE</span>
-            </div>
-            <div class="shot-frame-center">
-              <span class="shot-placeholder-badge">[PLACEHOLDER SCREENSHOT ASLI]</span>
-              <p class="shot-placeholder-note">
-                Gambar render AI lama telah dihapus. Tempat ini disiapkan khusus untuk tangkapan layar asli (<code class="inline-cmd">F2</code>) dari arena duel atau spawn LunexSMP agar pemain melihat tampilan server yang sebenarnya.
-              </p>
-            </div>
-            <figcaption class="shot-frame-bottom">
-              Lokasi berkas yang disiapkan: <code>images/arena-f2.webp</code>
-            </figcaption>
-          </figure>
-        </article>
-
-        <!-- Ledger 02: Interactive In-Game Item/GUI Inspector + Economy -->
-        <article class="ledger-row ledger-row-reverse">
-          <div class="gui-inspector" aria-label="Inspektor Item dan Menu Server">
-            <div class="gui-topbar">
-              <span class="gui-topbar-title">GUI INSPEKTOR // ITEM &amp; FITUR KHAS</span>
-              <span class="gui-topbar-hint">Klik slot untuk rincian</span>
-            </div>
-
-            <div class="gui-slots-bar" role="tablist" aria-label="Pilih item khas LunexSMP">
-              <button type="button" class="gui-slot-btn" role="tab" id="slot-tab-0" aria-selected="true" aria-controls="gui-lore-panel" data-slot="0">
-                <svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true">
-                  <polygon points="8,1 14,8 8,15 2,8" fill="#ff7a5c"/>
-                  <polygon points="8,4 11,8 8,12 5,8" fill="#f3efe6"/>
-                </svg>
-                <span class="slot-qty">x64</span>
-                <span class="sr-only">End Crystal</span>
-              </button>
-
-              <button type="button" class="gui-slot-btn" role="tab" id="slot-tab-1" aria-selected="false" aria-controls="gui-lore-panel" data-slot="1">
-                <svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true">
-                  <rect x="2" y="2" width="12" height="12" fill="none" stroke="#dfc291" stroke-width="2"/>
-                  <rect x="5" y="5" width="6" height="6" fill="#c73216"/>
-                </svg>
-                <span class="slot-qty">x32</span>
-                <span class="sr-only">Stacking Spawner</span>
-              </button>
-
-              <button type="button" class="gui-slot-btn" role="tab" id="slot-tab-2" aria-selected="false" aria-controls="gui-lore-panel" data-slot="2">
-                <svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true">
-                  <polygon points="8,1 12,5 10,15 6,15 4,5" fill="#dfc291"/>
-                  <polygon points="8,1 10,6 8,13" fill="#f3efe6"/>
-                </svg>
-                <span class="slot-qty">+28</span>
-                <span class="sr-only">Kristal Shard</span>
-              </button>
-
-              <button type="button" class="gui-slot-btn" role="tab" id="slot-tab-3" aria-selected="false" aria-controls="gui-lore-panel" data-slot="3">
-                <svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true">
-                  <rect x="3" y="2" width="10" height="12" fill="#c2b9ac"/>
-                  <rect x="3" y="2" width="3" height="12" fill="#c73216"/>
-                  <rect x="7" y="5" width="4" height="2" fill="#181614"/>
-                  <rect x="7" y="9" width="4" height="2" fill="#181614"/>
-                </svg>
-                <span class="slot-qty">AH</span>
-                <span class="sr-only">Buku Lelang dan Order</span>
-              </button>
-
-              <button type="button" class="gui-slot-btn" role="tab" id="slot-tab-4" aria-selected="false" aria-controls="gui-lore-panel" data-slot="4">
-                <svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true">
-                  <rect x="2" y="2" width="10" height="3" fill="#dfc291"/>
-                  <rect x="11" y="3" width="3" height="5" fill="#dfc291"/>
-                  <rect x="7" y="5" width="2" height="9" fill="#9a9082" transform="rotate(35 8 9)"/>
-                </svg>
-                <span class="slot-qty">3x3</span>
-                <span class="sr-only">Alat Tambang Drill 3x3</span>
-              </button>
-
-              <button type="button" class="gui-slot-btn" role="tab" id="slot-tab-5" aria-selected="false" aria-controls="gui-lore-panel" data-slot="5">
-                <svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true">
-                  <polygon points="3,2 10,2 10,8 5,8 3,6" fill="#ff7a5c"/>
-                  <rect x="8" y="6" width="2" height="8" fill="#c2b9ac"/>
-                </svg>
-                <span class="slot-qty">1.5x</span>
-                <span class="sr-only">Kapak Auto-Sell</span>
-              </button>
-            </div>
-
-            <div class="gui-lore-panel" id="gui-lore-panel" role="tabpanel" aria-labelledby="slot-tab-0">
-              <div class="lore-header">
-                <h4 class="lore-item-name" id="lore-name">End Crystal &amp; Anchor</h4>
-                <span class="lore-item-source" id="lore-source">Kategori: PvP Utama</span>
-              </div>
-              <p class="lore-item-desc" id="lore-desc">
-                Senjata utama pertarungan berisiko tinggi di LunexSMP. Bisa dipakai di area PvP terbuka maupun latihan bebas risiko di dalam menu duel.
-              </p>
-              <div class="lore-cmd-bar">
-                <code class="lore-cmd-code" id="lore-cmd">/duels</code>
-                <button type="button" class="btn-copy-inline js-copy-btn" id="btn-copy-lore-cmd" data-copy="/duels" data-label="Salin">
-                  Salin
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <span class="ledger-num">BAGIAN 01.2 // EKONOMI</span>
-            <h3 class="ledger-heading">Pasar Lelang, Buy Order, &amp; Kristal Shard</h3>
-            <p class="ledger-copy">
-              Harga barang ditentukan langsung oleh penawaran pemain. Kamu bisa menaruh hasil tambang di etalase lelang atau memasang pesanan beli otomatis saat sedang offline.
-            </p>
-            <ul class="fact-list">
-              <li>
-                <strong>Auction House &amp; Order Book (<code class="inline-cmd">/ah</code>, <code class="inline-cmd">/orders</code>):</strong> Jual beli aman lewat antarmuka server tanpa risiko ditipu saat lempar barang di tanah.
-              </li>
-              <li>
-                <strong>Mata Uang Kedua (<code class="inline-cmd">/shard</code>):</strong> Tukarkan Shard untuk membuka perlengkapan tempur dan belanja item khusus di toko kristal.
-              </li>
-              <li>
-                <strong>Jual Cepat ke Server:</strong> Kosongkan tas hasil grinding seketika lewat <code class="inline-cmd">/sellhand</code> atau <code class="inline-cmd">/sellall</code> dengan pengali harga rank hingga 1.5x.
-              </li>
-            </ul>
-          </div>
-        </article>
-
-        <!-- Ledger 03: 3-Column Flush Survival Strip -->
-        <h3 class="sr-only">Fondasi Survival dan Klan</h3>
-        <div class="survival-strip">
-          <div class="survival-col">
-            <div>
-              <span class="survival-code-idx">01.3A // GRINDING</span>
-              <h4 class="survival-title">Stacking Spawners</h4>
-              <p class="survival-text">
-                Tumpuk puluhan spawner mob di satu titik blok yang sama. Hasil drop tetap berlipat ganda tanpa menurunkan FPS atau membebani chunk markasmu.
-              </p>
-            </div>
-            <div class="survival-cmd-line">Akses menu: <code>/spawner</code></div>
-          </div>
-
-          <div class="survival-col">
-            <div>
-              <span class="survival-code-idx">01.3B // KOORDINASI</span>
-              <h4 class="survival-title">Sistem Team &amp; Klan</h4>
-              <p class="survival-text">
-                Bentuk klan sendiri, atur titik kumpul markas bersama, pisahkan saluran obrolan tim, dan amankan koordinat penting bersama rekan satu tim.
-              </p>
-            </div>
-            <div class="survival-cmd-line">Akses menu: <code>/team</code></div>
-          </div>
-
-          <div class="survival-col">
-            <div>
-              <span class="survival-code-idx">01.3C // MOBILITAS</span>
-              <h4 class="survival-title">RTP Darat &amp; Multi-Home</h4>
-              <p class="survival-text">
-                Pindah acak ke area liar yang aman dari lautan atau lava untuk mulai membangun base, lalu simpan puluhan titik koordinat rumah sesuai tier rank.
-              </p>
-            </div>
-            <div class="survival-cmd-line">Akses menu: <code>/rtp</code>, <code>/sethome</code>, <code>/home</code></div>
-          </div>
-        </div>
-
       </div>
     </section>
 
-    <!-- 3. DIREKTORI COMMAND IN-GAME -->
-    <section class="commands-section" id="perintah" aria-labelledby="commands-title">
-      <div class="container">
-
-        <div class="cmd-header-bar section-intro-split">
+    <!-- Ranks -->
+    <section class="section" id="rank" aria-labelledby="rank-title">
+      <div class="wrap">
+        <div class="rank-head">
           <div>
-            <span class="section-index">[02 / REFERENSI CEPAT]</span>
-            <h2 id="commands-title" class="section-title">DIREKTORI COMMAND SERVER</h2>
+            <h2 id="rank-title" class="h2">Rank</h2>
+            <p class="lead">Beli rank = bantu server tetap nyala. Pembelian lewat tiket di Discord.</p>
           </div>
-          <p class="section-summary">
-            Cari sintaks perintah berdasarkan nama atau kegunaannya, lalu salin langsung ke chat bar Minecraft kamu.
-          </p>
-        </div>
-
-        <div class="mc-chat-bar">
-          <div class="chat-input-group">
-            <label for="cmd-search-input" class="chat-label">
-              Cari command atau fungsi (tekan tombol <code>/</code> di keyboard untuk fokus cepat):
-            </label>
-            <div class="chat-input-shell">
-              <span class="chat-slash" aria-hidden="true">&gt;</span>
-              <input type="search" id="cmd-search-input" class="chat-search-input" placeholder="Misal: jual, rtp, duel, repair, spawner..." autocomplete="off">
-              <button type="button" class="btn-clear-search" id="btn-clear-search" hidden>Hapus</button>
-            </div>
+          <div class="toggle" role="group" aria-label="Masa aktif">
+            <button type="button" class="toggle-btn" data-period="perm" aria-pressed="true">Permanen</button>
+            <button type="button" class="toggle-btn" data-period="month" aria-pressed="false">30 hari</button>
           </div>
         </div>
 
-        <div class="cmd-filters-row">
-          <div class="cmd-filter-tabs" role="group" aria-label="Filter kategori command">
-            <button type="button" class="filter-chip is-active" data-cmd-cat="all" aria-pressed="true">Semua</button>
-            <button type="button" class="filter-chip" data-cmd-cat="economy" aria-pressed="false">Ekonomi</button>
-            <button type="button" class="filter-chip" data-cmd-cat="pvp" aria-pressed="false">PvP &amp; Duel</button>
-            <button type="button" class="filter-chip" data-cmd-cat="survival" aria-pressed="false">Survival &amp; Klan</button>
-            <button type="button" class="filter-chip" data-cmd-cat="rank" aria-pressed="false">Utilitas Rank</button>
-          </div>
-          <p class="cmd-result-count" id="cmd-result-count" aria-live="polite">Menampilkan 16 dari 16 command</p>
+        <div class="rank-table-wrap">
+          <table class="rank-table">
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Harga</th>
+                <th scope="col">Home</th>
+                <th scope="col">Order</th>
+                <th scope="col">Jual</th>
+                <th scope="col">Saldo awal</th>
+                <th scope="col">Yang didapat</th>
+                <th scope="col"><span class="sr-only">Beli</span></th>
+              </tr>
+            </thead>
+            <tbody id="rank-body"></tbody>
+          </table>
         </div>
 
-        <div class="cmd-ledger" id="cmd-ledger">
-          <div class="cmd-row" data-category="economy" data-keywords="/ah auction house lelang pasar jual beli">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/ah</code>
-                <span class="cmd-title">Auction House</span>
-              </div>
-              <p class="cmd-desc">Buka etalase lelang terbuka untuk membeli atau memajang item ke pemain lain.</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/ah" data-label="Salin" aria-label="Salin command /ah">Salin</button>
-          </div>
-
-          <div class="cmd-row" data-category="economy" data-keywords="/orders buy order pesanan beli pasar">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/orders</code>
-                <span class="cmd-title">Buy Orders</span>
-              </div>
-              <p class="cmd-desc">Pasang pesanan beli barang otomatis sesuai harga dan jumlah yang kamu inginkan.</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/orders" data-label="Salin" aria-label="Salin command /orders">Salin</button>
-          </div>
-
-          <div class="cmd-row" data-category="economy" data-keywords="/shard kristal toko mata uang kedua">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/shard</code>
-                <span class="cmd-title">Toko Kristal Shard</span>
-              </div>
-              <p class="cmd-desc">Lihat saldo Shard dan tukarkan dengan perlengkapan tempur khusus.</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/shard" data-label="Salin" aria-label="Salin command /shard">Salin</button>
-          </div>
-
-          <div class="cmd-row" data-category="economy" data-keywords="/sellhand jual tangan uang multiplier">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/sellhand</code>
-                <span class="cmd-title">Jual Item di Tangan</span>
-              </div>
-              <p class="cmd-desc">Jual semua item sejenis yang sedang dipegang mengikuti bonus multiplier rank.</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/sellhand" data-label="Salin" aria-label="Salin command /sellhand">Salin</button>
-          </div>
-
-          <div class="cmd-row" data-category="economy" data-keywords="/sellall jual semua tas inventaris">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/sellall</code>
-                <span class="cmd-title">Jual Isi Inventaris</span>
-              </div>
-              <p class="cmd-desc">Uangkan seluruh hasil farming yang bisa dijual di dalam tas sekaligus.</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/sellall" data-label="Salin" aria-label="Salin command /sellall">Salin</button>
-          </div>
-
-          <div class="cmd-row" data-category="pvp" data-keywords="/duels arena 1v1 cpvp latihan tanding">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/duels</code>
-                <span class="cmd-title">Arena Duels 1v1</span>
-              </div>
-              <p class="cmd-desc">Masuk antrean tanding 1v1, undang lawan tertentu, atau tonton pertandingan aktif.</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/duels" data-label="Salin" aria-label="Salin command /duels">Salin</button>
-          </div>
-
-          <div class="cmd-row" data-category="survival" data-keywords="/spawner mob tumpuk stack grinding">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/spawner</code>
-                <span class="cmd-title">Menu Spawner</span>
-              </div>
-              <p class="cmd-desc">Kelola tumpukan spawner monster dan cek informasi drop di markasmu.</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/spawner" data-label="Salin" aria-label="Salin command /spawner">Salin</button>
-          </div>
-
-          <div class="cmd-row" data-category="survival" data-keywords="/team klan aliansi teman chat markas">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/team</code>
-                <span class="cmd-title">Manajemen Klan</span>
-              </div>
-              <p class="cmd-desc">Buat tim baru, undang anggota, aktifkan chat internal, dan atur home klan.</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/team" data-label="Salin" aria-label="Salin command /team">Salin</button>
-          </div>
-
-          <div class="cmd-row" data-category="survival" data-keywords="/rtp random teleport pindah acak wilderness">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/rtp</code>
-                <span class="cmd-title">Random Teleport</span>
-              </div>
-              <p class="cmd-desc">Teleportasi acak ke daratan aman di area liar untuk mulai menambang atau bangun base.</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/rtp" data-label="Salin" aria-label="Salin command /rtp">Salin</button>
-          </div>
-
-          <div class="cmd-row" data-category="survival" data-keywords="/sethome simpan titik rumah koordinat base">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/sethome</code>
-                <span class="cmd-title">Simpan Titik Rumah</span>
-              </div>
-              <p class="cmd-desc">Tandai posisi berdirimu sekarang sebagai titik kembali pribadi.</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/sethome" data-label="Salin" aria-label="Salin command /sethome">Salin</button>
-          </div>
-
-          <div class="cmd-row" data-category="survival" data-keywords="/home pulang kembali markas teleport">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/home</code>
-                <span class="cmd-title">Daftar Rumah</span>
-              </div>
-              <p class="cmd-desc">Buka daftar titik rumah yang sudah disimpan dan pindah seketika.</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/home" data-label="Salin" aria-label="Salin command /home">Salin</button>
-          </div>
-
-          <div class="cmd-row" data-category="survival" data-keywords="/tpa pindah ke teman pemain">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/tpa</code>
-                <span class="cmd-title">Permintaan Teleport</span>
-              </div>
-              <p class="cmd-desc">Kirim izin berpindah langsung ke lokasi pemain lain yang menyetujuinya.</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/tpa" data-label="Salin" aria-label="Salin command /tpa">Salin</button>
-          </div>
-
-          <div class="cmd-row" data-category="rank" data-keywords="/ec ender chest tas penyimpanan nova">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/ec</code>
-                <span class="cmd-title">Ender Chest Portabel</span>
-              </div>
-              <p class="cmd-desc">Buka penyimpanan Ender Chest dari mana saja (mulai dari Rank Nova).</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/ec" data-label="Salin" aria-label="Salin command /ec">Salin</button>
-          </div>
-
-          <div class="cmd-row" data-category="rank" data-keywords="/wb /craft meja kerja crafting portable nova+ zenith">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/wb</code>
-                <span class="cmd-title">Crafting Table Virtual</span>
-              </div>
-              <p class="cmd-desc">Buka meja crafting 3x3 tanpa menaruh blok kayu (mulai dari Rank Nova+).</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/wb" data-label="Salin" aria-label="Salin command /wb">Salin</button>
-          </div>
-
-          <div class="cmd-row" data-category="rank" data-keywords="/anvil paron tempa buku enchant apex">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/anvil</code>
-                <span class="cmd-title">Anvil Virtual</span>
-              </div>
-              <p class="cmd-desc">Gabungkan enchant atau ganti nama senjata dari jarak jauh (mulai dari Rank Apex).</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/anvil" data-label="Salin" aria-label="Salin command /anvil">Salin</button>
-          </div>
-
-          <div class="cmd-row" data-category="rank" data-keywords="/repair perbaiki durabilitas armor senjata vortex zenith">
-            <div class="cmd-row-main">
-              <div class="cmd-row-top">
-                <code class="cmd-code">/repair</code>
-                <span class="cmd-title">Perbaikan Durabilitas</span>
-              </div>
-              <p class="cmd-desc">Pulihkan keawetan peralatan tempur tanpa EXP (mulai dari Rank Vortex).</p>
-            </div>
-            <button type="button" class="btn-copy-inline js-copy-btn" data-copy="/repair" data-label="Salin" aria-label="Salin command /repair">Salin</button>
-          </div>
-        </div>
-
-        <div class="cmd-empty-state" id="cmd-empty-state" hidden>
-          <p><strong>Tidak ada command yang cocok.</strong> Coba kata kunci lain atau tampilkan kembali seluruh daftar.</p>
-          <button type="button" class="btn btn-compact" id="btn-reset-cmd">Reset Pencarian</button>
-        </div>
-
+        <p class="rank-foot">
+          Setiap rank sudah termasuk semua fitur rank di bawahnya. Tombol <strong>Beli</strong> menyalin pesan tiket, tinggal tempel di Discord dan isi nickname.
+          Rank <strong>Custom</strong> isinya sama dengan Apex, plus prefix sendiri (maks. 10 huruf, warna hex atau gradasi).
+        </p>
       </div>
     </section>
 
-    <!-- 4. STUDIO RANK & PEMBANDING -->
-    <section class="ranks-section" id="rank" aria-labelledby="ranks-title">
-      <div class="container">
-
-        <div class="section-intro-split">
-          <div>
-            <span class="section-index">[03 / DUKUNGAN SERVER &amp; PRIVILEGE]</span>
-            <h2 id="ranks-title" class="section-title">KATALOG TIER RANK LUNEXSMP</h2>
-          </div>
-          <p class="section-summary">
-            Seluruh transaksi rank dilakukan transparan lewat tiket Discord resmi LunexSMP. Pilih tier di bawah untuk melihat rincian kuota home, slot pasar, peralatan tambang, atau bandingkan langsung antar rank.
-          </p>
-        </div>
-
-        <div class="ranks-toolbar">
-          <div class="toolbar-group">
-            <span class="toolbar-label" id="billing-group-label">Masa Aktif:</span>
-            <div class="segmented-switch" role="group" aria-labelledby="billing-group-label">
-              <button type="button" class="seg-btn is-active" id="btn-bill-perm" data-period="permanent" aria-pressed="true">
-                Permanen (Sekali Bayar)
-              </button>
-              <button type="button" class="seg-btn" id="btn-bill-month" data-period="monthly" aria-pressed="false">
-                Bulanan (30 Hari)
-              </button>
-            </div>
-          </div>
-
-          <div class="toolbar-group">
-            <span class="toolbar-label" id="viewmode-group-label">Tampilan:</span>
-            <div class="segmented-switch" role="group" aria-labelledby="viewmode-group-label">
-              <button type="button" class="seg-btn is-active" id="btn-view-inspector" data-view="inspector" aria-pressed="true">
-                Inspektor per Rank
-              </button>
-              <button type="button" class="seg-btn" id="btn-view-table" data-view="table" aria-pressed="false">
-                Tabel Semua Rank (8)
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- View 1: Interactive Rank Inspector -->
-        <div class="rank-studio-grid" id="rank-inspector-view">
-          <div class="rank-tier-rail" role="tablist" aria-label="Daftar Tier Rank LunexSMP">
-            <button type="button" class="tier-rail-btn" role="tab" id="rank-tab-nova" aria-selected="true" aria-controls="rank-dossier-panel" data-rank-id="nova">
-              <span class="tier-rail-left">
-                <span class="tier-idx">01</span>
-                <span class="tier-name">Nova</span>
-              </span>
-              <span class="tier-rail-right">
-                <span class="tier-price" data-perm="Rp 30.000" data-month="Rp 10.000/bln">Rp 30.000</span>
-                <span class="tier-mult">Jual 1.1x</span>
-              </span>
-            </button>
-
-            <button type="button" class="tier-rail-btn" role="tab" id="rank-tab-nova-plus" aria-selected="false" aria-controls="rank-dossier-panel" data-rank-id="nova-plus">
-              <span class="tier-rail-left">
-                <span class="tier-idx">02</span>
-                <span class="tier-name">Nova+</span>
-              </span>
-              <span class="tier-rail-right">
-                <span class="tier-price" data-perm="Rp 70.000" data-month="Rp 20.000/bln">Rp 70.000</span>
-                <span class="tier-mult">Jual 1.15x</span>
-              </span>
-            </button>
-
-            <button type="button" class="tier-rail-btn" role="tab" id="rank-tab-apex" aria-selected="false" aria-controls="rank-dossier-panel" data-rank-id="apex">
-              <span class="tier-rail-left">
-                <span class="tier-idx">03</span>
-                <span class="tier-name">Apex</span>
-              </span>
-              <span class="tier-rail-right">
-                <span class="tier-price" data-perm="Rp 80.000" data-month="Rp 25.000/bln">Rp 80.000</span>
-                <span class="tier-mult">Jual 1.2x</span>
-              </span>
-            </button>
-
-            <button type="button" class="tier-rail-btn" role="tab" id="rank-tab-custom" aria-selected="false" aria-controls="rank-dossier-panel" data-rank-id="custom">
-              <span class="tier-rail-left">
-                <span class="tier-idx">04</span>
-                <span class="tier-name">Custom</span>
-              </span>
-              <span class="tier-rail-right">
-                <span class="tier-price" data-perm="Rp 90.000" data-month="Rp 30.000/bln">Rp 90.000</span>
-                <span class="tier-mult">Prefix Bebas</span>
-              </span>
-            </button>
-
-            <button type="button" class="tier-rail-btn" role="tab" id="rank-tab-vortex" aria-selected="false" aria-controls="rank-dossier-panel" data-rank-id="vortex">
-              <span class="tier-rail-left">
-                <span class="tier-idx">05</span>
-                <span class="tier-name">Vortex</span>
-              </span>
-              <span class="tier-rail-right">
-                <span class="tier-price" data-perm="Rp 120.000" data-month="Rp 40.000/bln">Rp 120.000</span>
-                <span class="tier-mult">Jual 1.3x</span>
-              </span>
-            </button>
-
-            <button type="button" class="tier-rail-btn" role="tab" id="rank-tab-zenith" aria-selected="false" aria-controls="rank-dossier-panel" data-rank-id="zenith">
-              <span class="tier-rail-left">
-                <span class="tier-idx">06</span>
-                <span class="tier-name">Zenith</span>
-              </span>
-              <span class="tier-rail-right">
-                <span class="tier-price" data-perm="Rp 200.000" data-month="Rp 65.000/bln">Rp 200.000</span>
-                <span class="tier-mult">Drill 3x3</span>
-              </span>
-            </button>
-
-            <button type="button" class="tier-rail-btn" role="tab" id="rank-tab-eclipse" aria-selected="false" aria-controls="rank-dossier-panel" data-rank-id="eclipse">
-              <span class="tier-rail-left">
-                <span class="tier-idx">07</span>
-                <span class="tier-name">Eclipse</span>
-              </span>
-              <span class="tier-rail-right">
-                <span class="tier-price" data-perm="Rp 350.000" data-month="Rp 115.000/bln">Rp 350.000</span>
-                <span class="tier-mult">Axe Auto-Sell</span>
-              </span>
-            </button>
-
-            <button type="button" class="tier-rail-btn" role="tab" id="rank-tab-infinity" aria-selected="false" aria-controls="rank-dossier-panel" data-rank-id="infinity">
-              <span class="tier-rail-left">
-                <span class="tier-idx">08</span>
-                <span class="tier-name">Infinity</span>
-              </span>
-              <span class="tier-rail-right">
-                <span class="tier-price" data-perm="Rp 500.000" data-month="Rp 165.000/bln">Rp 500.000</span>
-                <span class="tier-mult">Jual 1.5x</span>
-              </span>
-            </button>
-          </div>
-
-          <div class="rank-dossier" id="rank-dossier-panel" role="tabpanel" aria-labelledby="rank-tab-nova">
-            <div>
-              <div class="dossier-head">
-                <div>
-                  <p class="dossier-kicker" id="dossier-tier-code">TIER 01 // PEMULA</p>
-                  <h3 class="dossier-title" id="dossier-rank-name">Nova</h3>
-                  <p class="dossier-tagline" id="dossier-tagline">Paket pembuka untuk akses penyimpanan Ender Chest portabel dan kuota 10 titik markas.</p>
-                </div>
-                <div class="dossier-price-box">
-                  <span class="dossier-price-main" id="dossier-price-main">Rp 30.000</span>
-                  <span class="dossier-price-alt" id="dossier-price-alt">Permanen (atau Rp 10.000 / 30 hari)</span>
-                </div>
-              </div>
-
-              <div class="dossier-stats-grid" aria-label="Kuota angka rank terpilih">
-                <div class="d-stat-cell">
-                  <span class="d-stat-label">Batas Home</span>
-                  <span class="d-stat-val" id="stat-homes">10 Titik</span>
-                  <span class="d-stat-delta" id="delta-homes"></span>
-                </div>
-                <div class="d-stat-cell">
-                  <span class="d-stat-label">Slot /orders</span>
-                  <span class="d-stat-val" id="stat-orders">3 Order</span>
-                  <span class="d-stat-delta" id="delta-orders"></span>
-                </div>
-                <div class="d-stat-cell">
-                  <span class="d-stat-label">Bonus Shard</span>
-                  <span class="d-stat-val" id="stat-shards">+4 Shard</span>
-                  <span class="d-stat-delta" id="delta-shards"></span>
-                </div>
-                <div class="d-stat-cell">
-                  <span class="d-stat-label">Saldo Awal</span>
-                  <span class="d-stat-val" id="stat-cash">5 Juta</span>
-                  <span class="d-stat-delta" id="delta-cash"></span>
-                </div>
-                <div class="d-stat-cell">
-                  <span class="d-stat-label">Multiplier Jual</span>
-                  <span class="d-stat-val" id="stat-mult">1.1x</span>
-                  <span class="d-stat-delta" id="delta-mult"></span>
-                </div>
-              </div>
-            </div>
-
-            <div class="dossier-columns">
-              <div>
-                <h4 class="dossier-subhead">Hak Akses, Kit, &amp; Peralatan:</h4>
-                <ul class="dossier-perks-list" id="dossier-perks-list">
-                  <li>Kit Tempur Nova</li>
-                  <li>Buka Ender Chest dari mana saja (<code>/ec</code>)</li>
-                  <li>Pasang blok pilihan di kepala (<code>/hat</code>)</li>
-                </ul>
-              </div>
-
-              <div class="compare-box">
-                <label for="compare-rank-select" class="compare-label">Bandingkan selisih dengan tier lain:</label>
-                <select id="compare-rank-select" class="compare-select">
-                  <option value="none">Tidak membandingkan</option>
-                  <option value="nova">01. Nova (Rp 30.000)</option>
-                  <option value="nova-plus">02. Nova+ (Rp 70.000)</option>
-                  <option value="apex">03. Apex (Rp 80.000)</option>
-                  <option value="custom">04. Custom (Rp 90.000)</option>
-                  <option value="vortex">05. Vortex (Rp 120.000)</option>
-                  <option value="zenith" selected>06. Zenith (Rp 200.000)</option>
-                  <option value="eclipse">07. Eclipse (Rp 350.000)</option>
-                  <option value="infinity">08. Infinity (Rp 500.000)</option>
-                </select>
-                <p class="compare-summary" id="compare-summary">
-                  Pilih tier pembanding untuk melihat selisih kuota home, order, dan harga secara langsung.
-                </p>
-              </div>
-            </div>
-
-            <div class="dossier-actions">
-              <button type="button" class="btn btn-primary" id="btn-copy-ticket">
-                Salin Format Pesan Tiket
-              </button>
-              <a href="https://dc.lunexsmp.my.id" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" id="dossier-discord-btn">
-                Buka Tiket di Discord
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <!-- View 2: Full 8-Rank Comparison Table -->
-        <div class="rank-table-panel" id="rank-table-view" hidden>
-          <div class="table-scroll">
-            <table class="rank-matrix-table" aria-label="Tabel perbandingan seluruh 8 tier rank LunexSMP">
-              <thead>
-                <tr>
-                  <th scope="col">Tier Rank</th>
-                  <th scope="col">Permanen</th>
-                  <th scope="col">Bulanan (30hr)</th>
-                  <th scope="col">Home</th>
-                  <th scope="col">Order</th>
-                  <th scope="col">Shard</th>
-                  <th scope="col">Saldo Awal</th>
-                  <th scope="col">Multiplier</th>
-                  <th scope="col">Fitur Utama</th>
-                  <th scope="col">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">01. Nova</th>
-                  <td>Rp 30.000</td>
-                  <td>Rp 10.000</td>
-                  <td>10</td>
-                  <td>3</td>
-                  <td>+4</td>
-                  <td>5M</td>
-                  <td>1.1x</td>
-                  <td>Kit Nova, /ec, /hat</td>
-                  <td><button type="button" class="btn-copy-inline js-jump-rank" data-rank-target="nova">Rincian</button></td>
-                </tr>
-                <tr>
-                  <th scope="row">02. Nova+</th>
-                  <td>Rp 70.000</td>
-                  <td>Rp 20.000</td>
-                  <td>20</td>
-                  <td>5</td>
-                  <td>+8</td>
-                  <td>12M</td>
-                  <td>1.15x</td>
-                  <td>Kit Nova+, /nick, /wb</td>
-                  <td><button type="button" class="btn-copy-inline js-jump-rank" data-rank-target="nova-plus">Rincian</button></td>
-                </tr>
-                <tr>
-                  <th scope="row">03. Apex</th>
-                  <td>Rp 80.000</td>
-                  <td>Rp 25.000</td>
-                  <td>30</td>
-                  <td>7</td>
-                  <td>+12</td>
-                  <td>30M</td>
-                  <td>1.2x</td>
-                  <td>Kit Apex, /anvil, /fly</td>
-                  <td><button type="button" class="btn-copy-inline js-jump-rank" data-rank-target="apex">Rincian</button></td>
-                </tr>
-                <tr>
-                  <th scope="row">04. Custom</th>
-                  <td>Rp 90.000</td>
-                  <td>Rp 30.000</td>
-                  <td>30</td>
-                  <td>7</td>
-                  <td>+12</td>
-                  <td>30M</td>
-                  <td>1.2x</td>
-                  <td>Prefix maks 10 huruf &amp; warna hex + fitur Apex</td>
-                  <td><button type="button" class="btn-copy-inline js-jump-rank" data-rank-target="custom">Rincian</button></td>
-                </tr>
-                <tr>
-                  <th scope="row">05. Vortex</th>
-                  <td>Rp 120.000</td>
-                  <td>Rp 40.000</td>
-                  <td>40</td>
-                  <td>10</td>
-                  <td>+16</td>
-                  <td>65M</td>
-                  <td>1.3x</td>
-                  <td>Kit Vortex, /repair, /nickcolor</td>
-                  <td><button type="button" class="btn-copy-inline js-jump-rank" data-rank-target="vortex">Rincian</button></td>
-                </tr>
-                <tr>
-                  <th scope="row">06. Zenith</th>
-                  <td>Rp 200.000</td>
-                  <td>Rp 65.000</td>
-                  <td>50</td>
-                  <td>13</td>
-                  <td>+20</td>
-                  <td>150M</td>
-                  <td>1.35x</td>
-                  <td>Alat Drill 3x3, /repair all, /craft, /itemname</td>
-                  <td><button type="button" class="btn-copy-inline js-jump-rank" data-rank-target="zenith">Rincian</button></td>
-                </tr>
-                <tr>
-                  <th scope="row">07. Eclipse</th>
-                  <td>Rp 350.000</td>
-                  <td>Rp 115.000</td>
-                  <td>60</td>
-                  <td>16</td>
-                  <td>+24</td>
-                  <td>400M</td>
-                  <td>1.4x</td>
-                  <td>Axe Auto-Sell, Drill 3x3, /flyspeed</td>
-                  <td><button type="button" class="btn-copy-inline js-jump-rank" data-rank-target="eclipse">Rincian</button></td>
-                </tr>
-                <tr>
-                  <th scope="row">08. Infinity</th>
-                  <td>Rp 500.000</td>
-                  <td>Rp 165.000</td>
-                  <td>70</td>
-                  <td>20</td>
-                  <td>+28</td>
-                  <td>1 Miliar</td>
-                  <td>1.5x</td>
-                  <td>Kit Infinity, Drill 3x3, Axe Sell, Prioritas Tiket</td>
-                  <td><button type="button" class="btn-copy-inline js-jump-rank" data-rank-target="infinity">Rincian</button></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- 5. ATURAN KOMUNITAS -->
-    <section class="rules-section" id="aturan" aria-labelledby="rules-title">
-      <div class="container rules-layout">
-
+    <!-- Rules -->
+    <section class="section section-alt" id="aturan" aria-labelledby="aturan-title">
+      <div class="wrap rules">
         <div>
-          <span class="section-index">[04 / KEBIJAKAN ARENA]</span>
-          <h2 id="rules-title" class="section-title">ATURAN BERMAIN DI LUNEXSMP</h2>
-          <p class="section-summary">
-            Ekonomi dan PvP cuma seru kalau semua pemain tunduk pada batas yang sama. Pelanggaran berat diproses tanpa kompromi lewat pengecekan log dan staf aktif.
+          <h2 id="aturan-title" class="h2">Aturan</h2>
+          <p class="lead">Singkat aja. Yang melanggar diproses lewat log, bukan lewat drama.</p>
+          <p class="rules-side">
+            Nemu bug atau cara dupe? Lapor lewat tiket di <a href="https://dc.lunexsmp.my.id" target="_blank" rel="noopener noreferrer">Discord</a>.
+            Yang lapor dapat hadiah dari staf. Yang diam-diam pakai: wipe + ban permanen.
           </p>
-          <div class="rules-aside-note">
-            <strong>Lapor Bug &amp; Celah Dupe:</strong> Menemukan bug ekonomi atau celah mekanik? Buka tiket di Discord resmi LunexSMP. Pelapor jujur mendapatkan apresiasi dari staf, sedangkan pemakai diam-diam langsung terkena wipe dan ban permanen.
-          </div>
         </div>
 
-        <div class="rules-accordion" id="rules-accordion">
-          <div class="rule-entry">
-            <h3 class="rule-heading-wrap">
-              <button type="button" class="rule-trigger" id="rule-btn-1" aria-expanded="true" aria-controls="rule-panel-1">
-                <span class="rule-num">01</span>
-                <span class="rule-title-text">Dilarang Cheat, Hacked Client, &amp; Macro Otomatis</span>
-                <span class="rule-marker" aria-hidden="true">-</span>
-              </button>
-            </h3>
-            <div class="rule-panel" id="rule-panel-1" role="region" aria-labelledby="rule-btn-1">
-              Segala bentuk client modifikasi tidak sah seperti Killaura, Auto-Crystal, Auto-Totem, Anchor Macro, X-Ray, Fly, maupun Baritone dilarang mutlak. Akun dan perangkat yang terbukti memakai bantuan otomatis langsung dijatuhi ban permanen.
-            </div>
-          </div>
-
-          <div class="rule-entry">
-            <h3 class="rule-heading-wrap">
-              <button type="button" class="rule-trigger" id="rule-btn-2" aria-expanded="false" aria-controls="rule-panel-2">
-                <span class="rule-num">02</span>
-                <span class="rule-title-text">Dilarang Duplikasi Item &amp; Eksploitasi Celah</span>
-                <span class="rule-marker" aria-hidden="true">+</span>
-              </button>
-            </h3>
-            <div class="rule-panel" id="rule-panel-2" role="region" aria-labelledby="rule-btn-2" hidden>
-              Menggandakan barang lewat bug chunk, celah transaksi pasar, atau menyembunyikan barang hasil dupe akan berujung penghapusan seluruh aset (wipe saldo serta isi tas) ditambah pemblokiran akun permanen.
-            </div>
-          </div>
-
-          <div class="rule-entry">
-            <h3 class="rule-heading-wrap">
-              <button type="button" class="rule-trigger" id="rule-btn-3" aria-expanded="false" aria-controls="rule-panel-3">
-                <span class="rule-num">03</span>
-                <span class="rule-title-text">Batas Obrolan, Larangan SARA, &amp; Doxxing</span>
-                <span class="rule-marker" aria-hidden="true">+</span>
-              </button>
-            </h3>
-            <div class="rule-panel" id="rule-panel-3" role="region" aria-labelledby="rule-btn-3" hidden>
-              Saling sindir wajar sebatas urusan pertandingan di dalam game. Namun, menyebarkan identitas pribadi pemain lain (doxxing), ancaman di dunia nyata, pelecehan, dan penghinaan SARA langsung masuk daftar hitam permanen.
-            </div>
-          </div>
-
-          <div class="rule-entry">
-            <h3 class="rule-heading-wrap">
-              <button type="button" class="rule-trigger" id="rule-btn-4" aria-expanded="false" aria-controls="rule-panel-4">
-                <span class="rule-num">04</span>
-                <span class="rule-title-text">Maksimal 1 Akun Alt Khusus AFK Spawner</span>
-                <span class="rule-marker" aria-hidden="true">+</span>
-              </button>
-            </h3>
-            <div class="rule-panel" id="rule-panel-4" role="region" aria-labelledby="rule-btn-4" hidden>
-              Setiap pemain diizinkan memakai paling banyak 1 akun kedua semata-mata untuk berjaga AFK di dekat spawner markas. Akun kedua dilarang dipakai mengakali hukuman ban atau melipatgandakan klaim hadiah gratis.
-            </div>
-          </div>
-
-          <div class="rule-entry">
-            <h3 class="rule-heading-wrap">
-              <button type="button" class="rule-trigger" id="rule-btn-5" aria-expanded="false" aria-controls="rule-panel-5">
-                <span class="rule-num">05</span>
-                <span class="rule-title-text">Keluar Saat Combat Tag = Eliminasi Seketika</span>
-                <span class="rule-marker" aria-hidden="true">+</span>
-              </button>
-            </h3>
-            <div class="rule-panel" id="rule-panel-5" role="region" aria-labelledby="rule-btn-5" hidden>
-              Memutus koneksi atau menutup aplikasi saat hitung mundur Combat Tag masih berjalan otomatis dianggap kalah. Karaktermu langsung mati dan seluruh isi inventaris jatuh di titik terakhir.
-            </div>
-          </div>
-        </div>
-
+        <ol class="rule-list">
+          <li>
+            <h3>Gak boleh cheat</h3>
+            <p>Killaura, auto-crystal, auto-totem, anchor macro, X-ray, fly, Baritone, dan sejenisnya. Ketahuan = ban permanen.</p>
+          </li>
+          <li>
+            <h3>Gak boleh dupe atau pakai celah</h3>
+            <p>Termasuk nyimpen barang hasil dupe orang lain. Hukumannya wipe saldo dan isi tas, lalu ban.</p>
+          </li>
+          <li>
+            <h3>Jaga omongan</h3>
+            <p>Trash talk soal game boleh. SARA, ancaman di dunia nyata, pelecehan, dan nyebar data pribadi orang (doxxing) langsung ban.</p>
+          </li>
+          <li>
+            <h3>Maksimal 1 akun alt</h3>
+            <p>Cuma buat AFK di spawner. Bukan buat ngehindar ban atau klaim hadiah dobel.</p>
+          </li>
+          <li>
+            <h3>Jangan combat log</h3>
+            <p>Keluar game waktu combat tag masih jalan dihitung kalah. Karaktermu mati dan semua barang jatuh.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <!-- 6. PANDUAN MASUK MULTI-PLATFORM -->
-    <section class="join-section" id="gabung" aria-labelledby="join-title">
-      <div class="container">
+    <!-- Join -->
+    <section class="section" id="cara-masuk" aria-labelledby="join-title">
+      <div class="wrap">
+        <h2 id="join-title" class="h2">Cara masuk</h2>
+        <p class="lead">Java dan Bedrock masuk ke dunia yang sama.</p>
 
-        <div class="section-intro-split">
-          <div>
-            <span class="section-index">[05 / KONEKSI LANGSUNG]</span>
-            <h2 id="join-title" class="section-title">CARA MASUK KE LUNEXSMP</h2>
-          </div>
-          <p class="section-summary">
-            Satu dunia yang sama untuk pemain PC, PojavLauncher, maupun HP. Pilih edisi Minecraft yang kamu gunakan untuk langkah penyambungan yang tepat.
-          </p>
-        </div>
-
-        <div class="join-tabs-bar" role="tablist" aria-label="Pilih Edisi Minecraft">
-          <button type="button" class="join-tab-btn" role="tab" id="tab-btn-java" aria-selected="true" aria-controls="tab-panel-java">
-            Java Edition &amp; PojavLauncher
-          </button>
-          <button type="button" class="join-tab-btn" role="tab" id="tab-btn-bedrock" aria-selected="false" aria-controls="tab-panel-bedrock">
-            Bedrock / Pocket (HP &amp; Windows)
-          </button>
-        </div>
-
-        <!-- Panel Java -->
-        <div class="join-panel" id="tab-panel-java" role="tabpanel" aria-labelledby="tab-btn-java">
-          <div class="join-steps-grid">
-            <div class="join-step-cell">
-              <span class="step-badge-num">Langkah 01</span>
-              <h3 class="step-cell-title">Pilih Versi 1.20+</h3>
-              <p class="step-cell-body">
-                Jalankan Minecraft Java Edition atau PojavLauncher dengan profil rilis 1.20 sampai 1.21 terbaru agar tekstur dan mekanik kristal berjalan penuh.
-              </p>
-            </div>
-
-            <div class="join-step-cell">
-              <span class="step-badge-num">Langkah 02</span>
-              <h3 class="step-cell-title">Buka Multiplayer</h3>
-              <p class="step-cell-body">
-                Dari layar utama, masuk ke menu <strong>Multiplayer</strong> lalu tekan tombol <strong>Add Server</strong> di deretan bawah.
-              </p>
-            </div>
-
-            <div class="join-step-cell">
-              <span class="step-badge-num">Langkah 03</span>
-              <h3 class="step-cell-title">Tempel Alamat IP</h3>
-              <p class="step-cell-body">
-                Isi kolom Server Name dengan <code>LunexSMP</code> dan tempelkan alamat berikut ke kolom Server Address:
-              </p>
-              <div class="step-copy-stack">
-                <div class="address-box">
-                  <span class="address-caption">Server Address</span>
-                  <code class="address-value">play.lunexsmp.my.id</code>
-                </div>
-                <button type="button" class="btn btn-primary btn-compact btn-full js-copy-btn" data-copy="play.lunexsmp.my.id" data-label="Salin Alamat Java">
-                  Salin Alamat Java
-                </button>
-              </div>
-            </div>
-
-            <div class="join-step-cell">
-              <span class="step-badge-num">Langkah 04</span>
-              <h3 class="step-cell-title">Masuk ke Arena</h3>
-              <p class="step-cell-body">
-                Tekan <strong>Done</strong>, klik dua kali pada baris server LunexSMP, dan mulai perjalananmu lewat <code class="inline-cmd">/rtp</code> atau <code class="inline-cmd">/duels</code>.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Panel Bedrock -->
-        <div class="join-panel" id="tab-panel-bedrock" role="tabpanel" aria-labelledby="tab-btn-bedrock" hidden>
-          <div class="join-steps-grid">
-            <div class="join-step-cell">
-              <span class="step-badge-num">Langkah 01</span>
-              <h3 class="step-cell-title">Buka Minecraft HP/Win</h3>
-              <p class="step-cell-body">
-                Buka aplikasi Minecraft Bedrock di Android, iOS, atau Windows, lalu pastikan sudah login ke akun Xbox/Microsoft kamu.
-              </p>
-            </div>
-
-            <div class="join-step-cell">
-              <span class="step-badge-num">Langkah 02</span>
-              <h3 class="step-cell-title">Buka Tab Servers</h3>
-              <p class="step-cell-body">
-                Tekan <strong>Play</strong>, pindah ke tab <strong>Servers</strong> paling kanan, gulir ke bagian bawah lalu pilih <strong>Add Server</strong>.
-              </p>
-            </div>
-
-            <div class="join-step-cell">
-              <span class="step-badge-num">Langkah 03</span>
-              <h3 class="step-cell-title">Isi Host &amp; Port Terpisah</h3>
-              <p class="step-cell-body">
-                Salin alamat dan nomor port di bawah ke kolomnya masing-masing:
-              </p>
-              <div class="step-copy-stack">
-                <button type="button" class="btn btn-primary btn-compact btn-full js-copy-btn" data-copy="play.lunexsmp.my.id" data-label="Salin Host: play.lunexsmp.my.id">
-                  Salin Host: play.lunexsmp.my.id
-                </button>
-                <button type="button" class="btn btn-ghost btn-compact btn-full js-copy-btn" data-copy="19132" data-label="Salin Port: 19132">
-                  Salin Port: 19132
-                </button>
-              </div>
-            </div>
-
-            <div class="join-step-cell">
-              <span class="step-badge-num">Langkah 04</span>
-              <h3 class="step-cell-title">Simpan &amp; Main</h3>
-              <p class="step-cell-body">
-                Tekan <strong>Save</strong> agar server tersimpan permanen di daftar kamu, lalu klik <strong>Join Server</strong>.
-              </p>
-            </div>
+        <div class="join">
+          <div class="join-col">
+            <h3><img src="images/sword.svg" alt="" class="px" width="20" height="20"> Java & PojavLauncher</h3>
+            <ol class="steps">
+              <li>Buka Minecraft versi 1.20 atau lebih baru.</li>
+              <li>Masuk <b>Multiplayer</b> → <b>Add Server</b>.</li>
+              <li>
+                Isi Server Address:
+                <span class="copy-line">
+                  <code>play.lunexsmp.my.id</code>
+                  <button type="button" class="btn btn-stone btn-sm js-copy" data-copy="play.lunexsmp.my.id">Salin</button>
+                </span>
+              </li>
+              <li><b>Done</b>, lalu klik dua kali servernya.</li>
+            </ol>
           </div>
 
-          <p class="bedrock-warning">
-            <strong>Catatan penting pengguna Bedrock:</strong> Di menu Bedrock, kolom <em>Server Address</em> dan <em>Port</em> dipisah. Jangan menempelkan tulisan <code>:19132</code> ke dalam kolom alamat supaya koneksi tidak gagal.
-          </p>
+          <div class="join-col">
+            <h3><img src="images/pickaxe.svg" alt="" class="px" width="20" height="20"> Bedrock (HP, Windows, konsol)</h3>
+            <ol class="steps">
+              <li>Login akun Microsoft/Xbox di Minecraft.</li>
+              <li><b>Play</b> → tab <b>Servers</b> → scroll ke bawah → <b>Add Server</b>.</li>
+              <li>
+                Isi dua kolom ini <em>terpisah</em>:
+                <span class="copy-line">
+                  <span class="copy-key">Address</span>
+                  <code>play.lunexsmp.my.id</code>
+                  <button type="button" class="btn btn-stone btn-sm js-copy" data-copy="play.lunexsmp.my.id">Salin</button>
+                </span>
+                <span class="copy-line">
+                  <span class="copy-key">Port</span>
+                  <code>19132</code>
+                  <button type="button" class="btn btn-stone btn-sm js-copy" data-copy="19132">Salin</button>
+                </span>
+              </li>
+              <li><b>Save</b>, lalu <b>Join Server</b>.</li>
+            </ol>
+            <p class="note">Jangan tulis <code>:19132</code> di kolom Address. Itu penyebab paling sering gagal konek.</p>
+          </div>
         </div>
-
       </div>
     </section>
 
   </main>
 
-  <!-- 7. FOOTER -->
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-split">
-        <div>
-          <a href="#beranda" class="wordmark">
-            <span class="wordmark-main">LUNEXSMP</span>
-            <span class="wordmark-sub">ID</span>
-          </a>
-          <p class="footer-summary">
-            Server komunitas Minecraft Indonesia dengan fokus pertarungan Crystal PvP murni, spawner bertumpuk, dan perdagangan terbuka antar pemain.
-          </p>
-          <p class="footer-ip-line">
-            Alamat Java: play.lunexsmp.my.id &nbsp;|&nbsp; Port Bedrock: 19132
-          </p>
-        </div>
-
-        <div class="footer-right">
-          <h2 class="footer-heading">Saluran Komunitas Resmi</h2>
-          <div class="community-links">
-            <a href="https://dc.lunexsmp.my.id" target="_blank" rel="noopener noreferrer" class="comm-link" id="footer-discord-link">
-              Discord LunexSMP
-            </a>
-            <a href="https://wa.lunexsmp.my.id" target="_blank" rel="noopener noreferrer" class="comm-link" id="footer-wa-link">
-              Grup WhatsApp
-            </a>
-            <a href="https://www.tiktok.com/@lunexsmp2k26" target="_blank" rel="noopener noreferrer" class="comm-link" id="footer-tiktok-link">
-              TikTok @lunexsmp2k26
-            </a>
-          </div>
-
-          <ul class="footer-nav-inline" aria-label="Tautan seksi halaman">
-            <li><a href="#mekanik">Mekanik</a></li>
-            <li><a href="#perintah">Command</a></li>
-            <li><a href="#rank">Katalog Rank</a></li>
-            <li><a href="#aturan">Aturan</a></li>
-            <li><a href="#gabung">Cara Masuk</a></li>
-            <li><a href="#beranda">Kembali ke Atas</a></li>
-          </ul>
-        </div>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <a href="#top" class="logo">
+          <img src="images/crystal.svg" alt="" width="24" height="24" class="px">
+          <span>LunexSMP</span>
+        </a>
+        <p class="footer-ip">play.lunexsmp.my.id · Bedrock port 19132</p>
       </div>
 
-      <div class="footer-bottom">
-        <p>&copy; 2026 LunexSMP. Dikelola independen oleh komunitas.</p>
-        <p>Tidak berafiliasi dengan Mojang Studios maupun Microsoft Corporation.</p>
-      </div>
+      <ul class="footer-links">
+        <li><a href="https://dc.lunexsmp.my.id" target="_blank" rel="noopener noreferrer" id="footer-discord">Discord</a></li>
+        <li><a href="https://wa.lunexsmp.my.id" target="_blank" rel="noopener noreferrer" id="footer-wa">Grup WhatsApp</a></li>
+        <li><a href="https://www.tiktok.com/@lunexsmp2k26" target="_blank" rel="noopener noreferrer" id="footer-tiktok">TikTok</a></li>
+      </ul>
     </div>
+    <p class="wrap footer-legal">© 2026 LunexSMP. Bukan bagian dari Mojang atau Microsoft.</p>
   </footer>
 
-  <div class="toast-banner" id="copy-toast" role="status" aria-live="polite" aria-atomic="true">
-    <span id="toast-message">Teks berhasil disalin ke clipboard.</span>
-  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

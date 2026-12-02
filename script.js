@@ -1,907 +1,372 @@
+const HOST = 'play.lunexsmp.my.id';
+const DISCORD_URL = 'https://dc.lunexsmp.my.id';
+
 document.addEventListener('DOMContentLoaded', () => {
-  const showToast = createToastController();
-  initClipboard(showToast);
-  initServerStatus();
-  initGuiInspector();
-  initCommandDirectory();
-  initRankStudio(showToast);
-  initRulesAccordion();
-  initJoinTabs();
-  initMobileNav();
+  const toast = makeToast();
+  initCopy(toast);
+  initSplash();
+  initEditionTabs();
+  initStatus();
+  initCommands();
+  initRanks(toast);
+  initMenu();
 });
 
-function createToastController() {
-  const toast = document.getElementById('copy-toast');
-  const messageEl = document.getElementById('toast-message');
-  let timerId = null;
-
-  return function showToast(text) {
-    if (!toast || !messageEl) return;
-    messageEl.textContent = text;
-    toast.classList.add('is-visible');
-    if (timerId) clearTimeout(timerId);
-    timerId = setTimeout(() => {
-      toast.classList.remove('is-visible');
-    }, 3000);
+function makeToast() {
+  const el = document.getElementById('toast');
+  let timer;
+  return (text) => {
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(() => el.classList.remove('show'), 2400);
   };
 }
 
-function copyTextToClipboard(text) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
     return navigator.clipboard.writeText(text);
   }
   return new Promise((resolve, reject) => {
     const area = document.createElement('textarea');
     area.value = text;
+    area.setAttribute('readonly', '');
     area.style.position = 'fixed';
     area.style.opacity = '0';
     document.body.appendChild(area);
     area.select();
-    try {
-      const ok = document.execCommand('copy');
-      document.body.removeChild(area);
-      if (ok) resolve();
-      else reject(new Error('copy_failed'));
-    } catch (err) {
-      document.body.removeChild(area);
-      reject(err);
-    }
+    const ok = document.execCommand('copy');
+    area.remove();
+    ok ? resolve() : reject(new Error('copy failed'));
   });
 }
 
-function initClipboard(showToast) {
-  document.addEventListener('click', (event) => {
-    const btn = event.target.closest('.js-copy-btn');
-    if (!btn || btn.disabled) return;
-
-    const value = btn.getAttribute('data-copy');
+function initCopy(toast) {
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.js-copy');
+    if (!btn) return;
+    const value = btn.dataset.copy;
     if (!value) return;
 
-    const defaultLabel = btn.getAttribute('data-label') || btn.textContent.trim();
-
-    copyTextToClipboard(value)
+    copyText(value)
       .then(() => {
-        btn.textContent = 'Tersalin';
-        btn.disabled = true;
-        showToast(`Disalin ke clipboard: ${value}`);
-        setTimeout(() => {
-          btn.textContent = defaultLabel;
-          btn.disabled = false;
-        }, 1500);
+        toast(`Disalin: ${value}`);
+        if (btn.classList.contains('cmd')) {
+          btn.classList.add('is-copied');
+          setTimeout(() => btn.classList.remove('is-copied'), 1400);
+        } else {
+          const original = btn.textContent;
+          btn.textContent = 'Tersalin';
+          btn.disabled = true;
+          setTimeout(() => {
+            btn.textContent = original;
+            btn.disabled = false;
+          }, 1400);
+        }
       })
-      .catch(() => {
-        showToast(`Salin manual teks ini: ${value}`);
-      });
+      .catch(() => toast(`Gagal nyalin. Ketik manual: ${value}`));
   });
 }
 
-function initServerStatus() {
-  const statusDot = document.getElementById('status-dot');
-  const statusText = document.getElementById('status-text');
-  const playerCount = document.getElementById('player-count');
-  const versionLabel = document.getElementById('server-version-label');
-  const updatedAt = document.getElementById('status-updated-at');
-  const capacityFill = document.getElementById('capacity-fill');
-  const capacityTrack = document.getElementById('capacity-track');
-  const btnRefresh = document.getElementById('btn-refresh-status');
-  const btnRetry = document.getElementById('btn-retry-status');
-  const iconSvg = document.getElementById('icon-refresh-svg');
-  const errorBox = document.getElementById('telemetry-error-box');
-  const errorMsg = document.getElementById('telemetry-error-msg');
+// Random line each visit, like the yellow text on the title screen.
+function initSplash() {
+  const el = document.getElementById('splash');
+  if (!el) return;
+  const lines = [
+    'Crystal tanpa delay!',
+    'Bisa dari HP!',
+    'Jangan combat log!',
+    '/ah dulu, baru PvP!',
+    'Spawner ditumpuk!',
+    'Java + Bedrock!',
+    'Anchor juga boleh!',
+    'Lapor bug dapat hadiah!'
+  ];
+  el.textContent = lines[Math.floor(Math.random() * lines.length)];
+}
 
-  const host = 'play.lunexsmp.my.id';
-  const POLL_MS = 45000;
-  let isFetching = false;
-  let pollTimer = null;
+function initEditionTabs() {
+  const tabs = document.querySelectorAll('.ip-tab');
+  const panels = document.querySelectorAll('[data-edition-panel]');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const edition = tab.dataset.edition;
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+      panels.forEach((p) => { p.hidden = p.dataset.editionPanel !== edition; });
+    });
+  });
+}
 
-  function formatTimeNow() {
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    return `Dicek ${hh}:${mm}`;
-  }
+function initStatus() {
+  const icon = document.getElementById('server-icon');
+  const count = document.getElementById('player-count');
+  const motd = document.getElementById('server-motd');
+  const ping = document.getElementById('ping');
+  const time = document.getElementById('status-time');
+  const refreshBtn = document.getElementById('btn-refresh');
+  const headsWrap = document.getElementById('online-heads');
+  const headsList = document.getElementById('heads-list');
+  const defaultIcon = icon ? icon.getAttribute('src') : '';
+  let busy = false;
 
-  async function fetchJsonWithTimeout(url, ms) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), ms);
+  async function getJson(url) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 5000);
     try {
-      const res = await fetch(url, { signal: controller.signal });
-      if (!res.ok) throw new Error(`HTTP_${res.status}`);
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error(res.status);
       return await res.json();
     } finally {
-      clearTimeout(timeout);
+      clearTimeout(t);
     }
   }
 
-  // Race two public Minecraft status endpoints so a slow provider never blocks the UI,
-  // while distinguishing a genuine offline response from a total network failure.
-  async function queryStatus() {
-    const endpoints = [
-      `https://api.mcstatus.io/v2/status/java/${host}`,
-      `https://api.mcsrvstat.us/3/${host}`
-    ];
-
-    const settled = await Promise.allSettled(
-      endpoints.map((url) => fetchJsonWithTimeout(url, 4500))
-    );
-
-    const validPayloads = settled
-      .filter((item) => item.status === 'fulfilled' && item.value && typeof item.value === 'object')
-      .map((item) => item.value);
-
-    if (validPayloads.length === 0) {
-      throw new Error('ALL_ENDPOINTS_FAILED');
+  // mcstatus.io and mcsrvstat.us return slightly different shapes; normalise both.
+  function normalise(data) {
+    const players = data.players || {};
+    const list = Array.isArray(players.list) ? players.list : [];
+    let motdText = '';
+    if (data.motd) {
+      if (typeof data.motd.clean === 'string') motdText = data.motd.clean;
+      else if (Array.isArray(data.motd.clean)) motdText = data.motd.clean.join('\n');
     }
-
-    const onlinePayload = validPayloads.find((p) => Boolean(p.online));
-    const chosen = onlinePayload || validPayloads[0];
-
     return {
-      online: Boolean(chosen.online),
-      onlinePlayers: chosen.players && typeof chosen.players.online === 'number' ? chosen.players.online : 0,
-      maxPlayers: chosen.players && typeof chosen.players.max === 'number' ? chosen.players.max : 100
+      online: Boolean(data.online),
+      now: typeof players.online === 'number' ? players.online : 0,
+      max: typeof players.max === 'number' ? players.max : 0,
+      motd: motdText.trim(),
+      icon: typeof data.icon === 'string' && data.icon.startsWith('data:image/png;base64,') ? data.icon : '',
+      names: list
+        .map((p) => p.name_clean || p.name || '')
+        .filter((n) => /^[A-Za-z0-9_.]{2,20}$/.test(n))
     };
   }
 
-  function setBusy(busy) {
-    isFetching = busy;
-    if (btnRefresh) btnRefresh.disabled = busy;
-    if (btnRetry) btnRetry.disabled = busy;
-    if (iconSvg) iconSvg.classList.toggle('is-spinning', busy);
+  async function query() {
+    const results = await Promise.allSettled([
+      getJson(`https://api.mcstatus.io/v2/status/java/${HOST}`),
+      getJson(`https://api.mcsrvstat.us/3/${HOST}`)
+    ]);
+    const ok = results.filter((r) => r.status === 'fulfilled').map((r) => normalise(r.value));
+    if (!ok.length) throw new Error('no response');
+    return ok.find((r) => r.online) || ok[0];
+  }
+
+  function renderHeads(names) {
+    if (!headsWrap || !headsList) return;
+    headsList.innerHTML = '';
+    if (!names.length) {
+      headsWrap.hidden = true;
+      return;
+    }
+    const shown = names.slice(0, 14);
+    shown.forEach((name) => {
+      const li = document.createElement('li');
+      const img = document.createElement('img');
+      img.src = `https://mc-heads.net/avatar/${encodeURIComponent(name)}/28`;
+      img.alt = name;
+      img.title = name;
+      img.width = 28;
+      img.height = 28;
+      img.loading = 'lazy';
+      li.appendChild(img);
+      headsList.appendChild(li);
+    });
+    if (names.length > shown.length) {
+      const li = document.createElement('li');
+      li.className = 'more';
+      li.textContent = `+${names.length - shown.length}`;
+      headsList.appendChild(li);
+    }
+    headsWrap.hidden = false;
+  }
+
+  function stamp() {
+    const d = new Date();
+    return `Dicek ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   }
 
   async function refresh() {
-    if (isFetching) return;
-    setBusy(true);
-    if (statusDot) statusDot.className = 'status-dot is-loading';
-    if (statusText) statusText.textContent = 'Mengecek status play.lunexsmp.my.id...';
+    if (busy) return;
+    busy = true;
+    if (refreshBtn) refreshBtn.disabled = true;
+    ping.dataset.state = 'loading';
 
     try {
-      const result = await queryStatus();
-      if (errorBox) errorBox.hidden = true;
-      if (updatedAt) updatedAt.textContent = formatTimeNow();
-
-      if (result.online) {
-        if (statusDot) statusDot.className = 'status-dot is-online';
-        const maxSafe = result.maxPlayers > 0 ? result.maxPlayers : 100;
-
-        if (result.onlinePlayers === 0) {
-          if (statusText) statusText.textContent = 'Server Online (Arena Sedang Kosong)';
-          if (playerCount) playerCount.textContent = `0 / ${maxSafe} Pemain`;
-          if (capacityFill) capacityFill.style.width = '0%';
-        } else {
-          if (statusText) statusText.textContent = 'Server Online & Siap Masuk';
-          if (playerCount) playerCount.textContent = `${result.onlinePlayers} / ${maxSafe} Pemain Aktif`;
-          const pct = Math.min(100, Math.max(4, Math.round((result.onlinePlayers / maxSafe) * 100)));
-          if (capacityFill) capacityFill.style.width = `${pct}%`;
-        }
-
-        if (capacityTrack) {
-          capacityTrack.setAttribute('aria-valuenow', String(result.onlinePlayers));
-          capacityTrack.setAttribute('aria-valuemax', String(maxSafe));
-        }
-        if (versionLabel) versionLabel.textContent = '1.20 - 1.21+';
+      const s = await query();
+      if (s.online) {
+        ping.dataset.state = 'online';
+        count.textContent = s.max ? `${s.now}/${s.max}` : `${s.now} online`;
+        motd.textContent = s.motd || 'Server online. Gas masuk.';
+        if (s.icon && icon) icon.src = s.icon;
+        renderHeads(s.names);
       } else {
-        if (statusDot) statusDot.className = 'status-dot is-offline';
-        if (statusText) statusText.textContent = 'Server Sedang Offline / Maintenance';
-        if (playerCount) playerCount.textContent = '0 Pemain Terhubung';
-        if (capacityFill) capacityFill.style.width = '0%';
-        if (capacityTrack) capacityTrack.setAttribute('aria-valuenow', '0');
+        ping.dataset.state = 'offline';
+        count.textContent = '';
+        motd.textContent = 'Server lagi offline atau maintenance. Cek info di Discord.';
+        if (icon) icon.src = defaultIcon;
+        renderHeads([]);
       }
+      time.textContent = stamp();
     } catch {
-      if (statusDot) statusDot.className = 'status-dot is-offline';
-      if (statusText) statusText.textContent = 'Status Belum Dapat Dimuat';
-      if (playerCount) playerCount.textContent = 'Cek langsung lewat klien Minecraft';
-      if (capacityFill) capacityFill.style.width = '0%';
-      if (updatedAt) updatedAt.textContent = 'Gangguan API';
-      if (errorMsg) errorMsg.textContent = 'Tidak dapat terhubung ke layanan pengecek status publik.';
-      if (errorBox) errorBox.hidden = false;
+      ping.dataset.state = 'offline';
+      count.textContent = '';
+      motd.textContent = 'Status gak kebaca dari sini. Coba langsung masuk dari Minecraft.';
+      time.textContent = 'Gagal ngecek';
+      renderHeads([]);
     } finally {
-      setBusy(false);
+      busy = false;
+      if (refreshBtn) refreshBtn.disabled = false;
     }
   }
 
-  function triggerManualRefresh() {
-    if (pollTimer) clearInterval(pollTimer);
-    refresh();
-    pollTimer = setInterval(refresh, POLL_MS);
-  }
-
-  if (btnRefresh) btnRefresh.addEventListener('click', triggerManualRefresh);
-  if (btnRetry) btnRetry.addEventListener('click', triggerManualRefresh);
-
+  if (!ping || !count || !motd) return;
+  if (refreshBtn) refreshBtn.addEventListener('click', refresh);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') refresh();
   });
-
   refresh();
-  pollTimer = setInterval(refresh, POLL_MS);
+  setInterval(refresh, 60000);
 }
 
-function initGuiInspector() {
-  const items = [
-    {
-      name: 'End Crystal & Anchor',
-      source: 'Kategori: PvP Utama',
-      desc: 'Senjata utama pertarungan berisiko tinggi di LunexSMP. Bisa dipakai di area PvP terbuka maupun latihan bebas risiko di dalam menu duel.',
-      cmd: '/duels'
-    },
-    {
-      name: 'Stacking Spawner',
-      source: 'Kategori: Grinding Markas',
-      desc: 'Puluhan spawner mob digabung ke dalam satu blok tunggal supaya hasil drop tetap deras tanpa membuat FPS turun akibat tumpukan entitas.',
-      cmd: '/spawner'
-    },
-    {
-      name: 'Kristal Shard',
-      source: 'Kategori: Mata Uang Kedua',
-      desc: 'Mata uang khusus di luar saldo uang biasa. Dipakai untuk menebus perlengkapan tempur dan item pilihan di katalog kristal.',
-      cmd: '/shard'
-    },
-    {
-      name: 'Buku Lelang & Order',
-      source: 'Kategori: Pasar Pemain',
-      desc: 'Jual barang hasil tambang secara terbuka di Auction House atau pasang antrean beli otomatis bahkan ketika kamu sedang offline.',
-      cmd: '/ah'
-    },
-    {
-      name: 'Alat Tambang Drill 3x3',
-      source: 'Kategori: Fasilitas Rank Zenith+',
-      desc: 'Beliung khusus yang menghancurkan area batu 3x3 sekaligus dalam sekali ayun untuk mempercepat pembukaan lahan base bawah tanah.',
-      cmd: '/craft'
-    },
-    {
-      name: 'Kapak Auto-Sell',
-      source: 'Kategori: Fasilitas Rank Eclipse+',
-      desc: 'Peralatan tebang yang langsung menguangkan hasil panen mengikuti pengali harga jual rank hingga 1.5x tanpa perlu bolak-balik mengetik command.',
-      cmd: '/sellhand'
-    }
-  ];
+function initCommands() {
+  const input = document.getElementById('cmd-search');
+  const chips = Array.from(document.querySelectorAll('.chip'));
+  const items = Array.from(document.querySelectorAll('#cmd-list li'));
+  const empty = document.getElementById('cmd-empty');
+  const reset = document.getElementById('cmd-reset');
+  if (!input || !items.length) return;
 
-  const tabs = Array.from(document.querySelectorAll('.gui-slot-btn'));
-  const panel = document.getElementById('gui-lore-panel');
-  const nameEl = document.getElementById('lore-name');
-  const sourceEl = document.getElementById('lore-source');
-  const descEl = document.getElementById('lore-desc');
-  const cmdEl = document.getElementById('lore-cmd');
-  const copyBtn = document.getElementById('btn-copy-lore-cmd');
+  let cat = 'all';
 
-  if (!tabs.length || !panel) return;
-
-  function selectSlot(index, focusTab) {
-    const item = items[index];
-    if (!item) return;
-
-    tabs.forEach((tab, idx) => {
-      const active = idx === index;
-      tab.setAttribute('aria-selected', active ? 'true' : 'false');
-      tab.tabIndex = active ? 0 : -1;
+  function apply() {
+    const q = input.value.trim().toLowerCase().replace(/^\/+/, '');
+    let shown = 0;
+    items.forEach((li) => {
+      const text = `${li.dataset.k} ${li.textContent}`.toLowerCase();
+      const visible = (cat === 'all' || li.dataset.cat === cat) && (!q || text.includes(q));
+      li.hidden = !visible;
+      if (visible) shown += 1;
     });
-
-    panel.setAttribute('aria-labelledby', tabs[index].id);
-    if (nameEl) nameEl.textContent = item.name;
-    if (sourceEl) sourceEl.textContent = item.source;
-    if (descEl) descEl.textContent = item.desc;
-    if (cmdEl) cmdEl.textContent = item.cmd;
-    if (copyBtn) {
-      copyBtn.setAttribute('data-copy', item.cmd);
-      copyBtn.setAttribute('aria-label', `Salin command ${item.cmd}`);
-    }
-
-    if (focusTab) tabs[index].focus();
+    if (empty) empty.hidden = shown > 0;
   }
 
-  tabs.forEach((tab, idx) => {
-    tab.tabIndex = idx === 0 ? 0 : -1;
-    tab.addEventListener('click', () => selectSlot(idx, false));
-    tab.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        selectSlot((idx + 1) % tabs.length, true);
-      } else if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        selectSlot((idx - 1 + tabs.length) % tabs.length, true);
-      } else if (event.key === 'Home') {
-        event.preventDefault();
-        selectSlot(0, true);
-      } else if (event.key === 'End') {
-        event.preventDefault();
-        selectSlot(tabs.length - 1, true);
-      }
+  function setCat(next) {
+    cat = next;
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.cat === cat)));
+    apply();
+  }
+
+  input.addEventListener('input', apply);
+  chips.forEach((c) => c.addEventListener('click', () => setCat(c.dataset.cat)));
+  if (reset) {
+    reset.addEventListener('click', () => {
+      input.value = '';
+      setCat('all');
+      input.focus();
     });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const el = document.activeElement;
+    if (el && (el.matches('input, textarea, select') || el.isContentEditable)) return;
+    e.preventDefault();
+    input.focus();
   });
 }
 
-function initCommandDirectory() {
-  const searchInput = document.getElementById('cmd-search-input');
-  const clearBtn = document.getElementById('btn-clear-search');
-  const resetBtn = document.getElementById('btn-reset-cmd');
-  const countEl = document.getElementById('cmd-result-count');
-  const ledgerEl = document.getElementById('cmd-ledger');
-  const emptyEl = document.getElementById('cmd-empty-state');
-  const filterChips = Array.from(document.querySelectorAll('.filter-chip'));
-  const rows = Array.from(document.querySelectorAll('#cmd-ledger .cmd-row'));
-
-  if (!searchInput || !rows.length) return;
-
-  let activeCategory = 'all';
-
-  function applyFilter() {
-    const rawQuery = searchInput.value.trim().toLowerCase();
-    const cleanQuery = rawQuery.replace(/^\/+/, '');
-    if (clearBtn) clearBtn.hidden = rawQuery.length === 0;
-
-    let visibleCount = 0;
-
-    rows.forEach((row) => {
-      const cat = row.getAttribute('data-category') || '';
-      const haystack = `${row.getAttribute('data-keywords') || ''} ${row.textContent}`.toLowerCase();
-      const matchesCat = activeCategory === 'all' || cat === activeCategory;
-      const matchesQuery = cleanQuery === '' || haystack.includes(cleanQuery);
-      const show = matchesCat && matchesQuery;
-      row.hidden = !show;
-      if (show) visibleCount += 1;
-    });
-
-    if (countEl) {
-      countEl.textContent = `Menampilkan ${visibleCount} dari ${rows.length} command`;
-    }
-    if (ledgerEl) ledgerEl.style.display = visibleCount === 0 ? 'none' : '';
-    if (emptyEl) emptyEl.hidden = visibleCount > 0;
-  }
-
-  searchInput.addEventListener('input', applyFilter);
-
-  if (clearBtn) {
-    clearBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      applyFilter();
-      searchInput.focus();
-    });
-  }
-
-  if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      activeCategory = 'all';
-      filterChips.forEach((chip) => {
-        const isAll = chip.getAttribute('data-cmd-cat') === 'all';
-        chip.classList.toggle('is-active', isAll);
-        chip.setAttribute('aria-pressed', isAll ? 'true' : 'false');
-      });
-      applyFilter();
-      searchInput.focus();
-    });
-  }
-
-  filterChips.forEach((chip) => {
-    chip.addEventListener('click', () => {
-      activeCategory = chip.getAttribute('data-cmd-cat') || 'all';
-      filterChips.forEach((c) => {
-        const active = c === chip;
-        c.classList.toggle('is-active', active);
-        c.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-      applyFilter();
-    });
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== '/') return;
-    const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
-    if (tag === 'input' || tag === 'textarea' || tag === 'select' || (document.activeElement && document.activeElement.isContentEditable)) {
-      return;
-    }
-    event.preventDefault();
-    searchInput.focus();
-  });
-}
-
-function initRankStudio(showToast) {
+function initRanks(toast) {
+  // Data unchanged from the previous site; edit here when prices change.
   const ranks = [
-    {
-      id: 'nova',
-      code: 'TIER 01 // PEMULA',
-      name: 'Nova',
-      tagline: 'Paket pembuka untuk akses penyimpanan Ender Chest portabel dan kuota 10 titik markas.',
-      permPrice: 30000,
-      monthPrice: 10000,
-      homes: 10,
-      orders: 3,
-      shards: 4,
-      cashMillions: 5,
-      cashLabel: '5 Juta',
-      mult: 1.1,
-      perks: [
-        'Kit Tempur Nova',
-        'Buka Ender Chest dari mana saja (/ec)',
-        'Pasang blok pilihan di kepala (/hat)'
-      ]
-    },
-    {
-      id: 'nova-plus',
-      code: 'TIER 02 // MENENGAH AWAL',
-      name: 'Nova+',
-      tagline: 'Tambahan kuota 20 rumah serta akses meja kerja portabel tanpa perlu menaruh blok.',
-      permPrice: 70000,
-      monthPrice: 20000,
-      homes: 20,
-      orders: 5,
-      shards: 8,
-      cashMillions: 12,
-      cashLabel: '12 Juta',
-      mult: 1.15,
-      perks: [
-        'Seluruh hak akses Rank Nova (/ec, /hat)',
-        'Kit Tempur Nova+',
-        'Ganti nama panggilan di obrolan (/nick)',
-        'Meja kerja crafting portabel (/wb)'
-      ]
-    },
-    {
-      id: 'apex',
-      code: 'TIER 03 // KOMPETITIF',
-      name: 'Apex',
-      tagline: 'Membuka paron tempa virtual dan izin terbang santai untuk membangun markas.',
-      permPrice: 80000,
-      monthPrice: 25000,
-      homes: 30,
-      orders: 7,
-      shards: 12,
-      cashMillions: 30,
-      cashLabel: '30 Juta',
-      mult: 1.2,
-      perks: [
-        'Seluruh hak akses Rank Nova+ (/ec, /nick, /wb)',
-        'Kit Tempur Apex',
-        'Anvil virtual dari mana saja (/anvil)',
-        'Mode terbang di area non-combat (/fly)'
-      ]
-    },
-    {
-      id: 'custom',
-      code: 'TIER 04 // IDENTITAS KHUSUS',
-      name: 'Custom (Nama Sendiri)',
-      tagline: 'Kuota setara Apex ditambah kebebasan membuat teks prefix dan warna hex sendiri.',
-      permPrice: 90000,
-      monthPrice: 30000,
-      homes: 30,
-      orders: 7,
-      shards: 12,
-      cashMillions: 30,
-      cashLabel: '30 Juta',
-      mult: 1.2,
-      perks: [
-        'Teks prefix bebas pilihanmu (maksimal 10 karakter)',
-        'Warna prefix satu warna atau gradasi kode hex',
-        'Seluruh fasilitas setara Rank Apex (Kit Apex, /anvil, /fly)'
-      ]
-    },
-    {
-      id: 'vortex',
-      code: 'TIER 05 // VETERAN',
-      name: 'Vortex',
-      tagline: 'Penting untuk pemain aktif PvP berkat fitur perbaikan durabilitas instan (/repair).',
-      permPrice: 120000,
-      monthPrice: 40000,
-      homes: 40,
-      orders: 10,
-      shards: 16,
-      cashMillions: 65,
-      cashLabel: '65 Juta',
-      mult: 1.3,
-      perks: [
-        'Seluruh hak akses Rank Apex (/anvil, /fly)',
-        'Kit Tempur Vortex',
-        'Pulihkan durabilitas item di tangan (/repair)',
-        'Pengaturan warna nama panggilan (/nickcolor)'
-      ]
-    },
-    {
-      id: 'zenith',
-      code: 'TIER 06 // SPESIALIS TAMBANG',
-      name: 'Zenith',
-      tagline: 'Membuka beliung Drill 3x3 dan perbaikan seluruh isi inventaris sekaligus (/repair all).',
-      permPrice: 200000,
-      monthPrice: 65000,
-      homes: 50,
-      orders: 13,
-      shards: 20,
-      cashMillions: 150,
-      cashLabel: '150 Juta',
-      mult: 1.35,
-      perks: [
-        'Kit Zenith beserta Alat Tambang Drill 3x3',
-        'Perbaiki seluruh armor & tas sekaligus (/repair all)',
-        'Akses crafting virtual (/craft) & ubah nama senjata (/itemname)',
-        'Seluruh fasilitas Rank Vortex ke bawah'
-      ]
-    },
-    {
-      id: 'eclipse',
-      code: 'TIER 07 // EKONOMI LANJUT',
-      name: 'Eclipse',
-      tagline: 'Dilengkapi Kapak Auto-Sell, Drill 3x3, serta pengatur kecepatan terbang (/flyspeed).',
-      permPrice: 350000,
-      monthPrice: 115000,
-      homes: 60,
-      orders: 16,
-      shards: 24,
-      cashMillions: 400,
-      cashLabel: '400 Juta',
-      mult: 1.4,
-      perks: [
-        'Kit Eclipse, Drill 3x3, & Kapak Auto-Sell',
-        'Pengatur kecepatan terbang (/flyspeed)',
-        'Pengali harga jual server 1.4x & modal 400 Juta',
-        'Seluruh fasilitas Rank Zenith ke bawah'
-      ]
-    },
-    {
-      id: 'infinity',
-      code: 'TIER 08 // PUNCAK SERVER',
-      name: 'Infinity',
-      tagline: 'Batas fasilitas tertinggi di LunexSMP dengan pengali jual maksimal 1.5x dan saldo 1 Miliar.',
-      permPrice: 500000,
-      monthPrice: 165000,
-      homes: 70,
-      orders: 20,
-      shards: 28,
-      cashMillions: 1000,
-      cashLabel: '1 Miliar',
-      mult: 1.5,
-      perks: [
-        'Kit Infinity lengkap dengan Drill 3x3 & Kapak Auto-Sell',
-        'Multiplier jual tertinggi di seluruh server (1.5x)',
-        'Antrean prioritas penanganan tiket oleh staf',
-        'Seluruh fasilitas Rank Eclipse ke bawah'
-      ]
-    }
+    { name: 'Nova', color: '#7fd6ff', perm: 30000, month: 10000, homes: 10, orders: 3, mult: '1.1x', cash: '5 jt', perks: 'Kit Nova, /ec, /hat, +4 shard' },
+    { name: 'Nova+', color: '#5fb8ff', perm: 70000, month: 20000, homes: 20, orders: 5, mult: '1.15x', cash: '12 jt', perks: 'Kit Nova+, /nick, /wb, +8 shard' },
+    { name: 'Apex', color: '#6cdb6c', perm: 80000, month: 25000, homes: 30, orders: 7, mult: '1.2x', cash: '30 jt', perks: 'Kit Apex, /anvil, /fly, +12 shard' },
+    { name: 'Custom', color: '#ff9ad5', perm: 90000, month: 30000, homes: 30, orders: 7, mult: '1.2x', cash: '30 jt', perks: 'Semua isi Apex + prefix buatan sendiri' },
+    { name: 'Vortex', color: '#ffb347', perm: 120000, month: 40000, homes: 40, orders: 10, mult: '1.3x', cash: '65 jt', perks: 'Kit Vortex, /repair, /nickcolor, +16 shard' },
+    { name: 'Zenith', color: '#ffe066', perm: 200000, month: 65000, homes: 50, orders: 13, mult: '1.35x', cash: '150 jt', perks: 'Drill 3x3, /repair all, /craft, /itemname, +20 shard' },
+    { name: 'Eclipse', color: '#ff6b5e', perm: 350000, month: 115000, homes: 60, orders: 16, mult: '1.4x', cash: '400 jt', perks: 'Kapak auto-sell, Drill 3x3, /flyspeed, +24 shard' },
+    { name: 'Infinity', color: '#f2f2f2', perm: 500000, month: 165000, homes: 70, orders: 20, mult: '1.5x', cash: '1 M', perks: 'Kit Infinity, Drill + kapak auto-sell, tiket diprioritaskan, +28 shard' }
   ];
 
-  const byId = Object.fromEntries(ranks.map((r) => [r.id, r]));
-  let billingMode = 'permanent';
-  let selectedId = 'nova';
+  const body = document.getElementById('rank-body');
+  const toggles = Array.from(document.querySelectorAll('.toggle-btn'));
+  if (!body) return;
 
-  const billPermBtn = document.getElementById('btn-bill-perm');
-  const billMonthBtn = document.getElementById('btn-bill-month');
-  const viewInspectorBtn = document.getElementById('btn-view-inspector');
-  const viewTableBtn = document.getElementById('btn-view-table');
-  const inspectorView = document.getElementById('rank-inspector-view');
-  const tableView = document.getElementById('rank-table-view');
+  let period = 'perm';
+  const rupiah = (n) => `Rp${n.toLocaleString('id-ID')}`;
 
-  const railButtons = Array.from(document.querySelectorAll('.tier-rail-btn'));
-  const railPrices = Array.from(document.querySelectorAll('.tier-price'));
-  const jumpButtons = Array.from(document.querySelectorAll('.js-jump-rank'));
-
-  const dossierPanel = document.getElementById('rank-dossier-panel');
-  const codeEl = document.getElementById('dossier-tier-code');
-  const nameEl = document.getElementById('dossier-rank-name');
-  const taglineEl = document.getElementById('dossier-tagline');
-  const priceMainEl = document.getElementById('dossier-price-main');
-  const priceAltEl = document.getElementById('dossier-price-alt');
-
-  const statHomes = document.getElementById('stat-homes');
-  const statOrders = document.getElementById('stat-orders');
-  const statShards = document.getElementById('stat-shards');
-  const statCash = document.getElementById('stat-cash');
-  const statMult = document.getElementById('stat-mult');
-
-  const deltaHomes = document.getElementById('delta-homes');
-  const deltaOrders = document.getElementById('delta-orders');
-  const deltaShards = document.getElementById('delta-shards');
-  const deltaCash = document.getElementById('delta-cash');
-  const deltaMult = document.getElementById('delta-mult');
-
-  const perksListEl = document.getElementById('dossier-perks-list');
-  const compareSelect = document.getElementById('compare-rank-select');
-  const compareSummary = document.getElementById('compare-summary');
-  const copyTicketBtn = document.getElementById('btn-copy-ticket');
-
-  if (!railButtons.length || !dossierPanel) return;
-
-  function formatRupiah(amount) {
-    return `Rp ${amount.toLocaleString('id-ID')}`;
-  }
-
-  function formatSigned(diff, suffix = '') {
-    if (diff === 0) return `Sama${suffix}`;
-    const sign = diff > 0 ? '+' : '';
-    return `${sign}${diff}${suffix}`;
-  }
-
-  function updateCompareOptionLabels() {
-    if (!compareSelect) return;
-    Array.from(compareSelect.options).forEach((opt, index) => {
-      if (opt.value === 'none') return;
-      const r = byId[opt.value];
-      if (!r) return;
-      const num = String(index).padStart(2, '0');
-      const price = billingMode === 'permanent' ? formatRupiah(r.permPrice) : `${formatRupiah(r.monthPrice)}/bln`;
-      opt.textContent = `${num}. ${r.name} (${price})`;
+  function render() {
+    body.innerHTML = '';
+    ranks.forEach((r, i) => {
+      const price = period === 'perm' ? rupiah(r.perm) : `${rupiah(r.month)}/bln`;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <th scope="row" class="rank-name"></th>
+        <td class="rank-price"></td>
+        <td class="rank-num" data-label="Home"></td>
+        <td class="rank-num" data-label="Order"></td>
+        <td class="rank-num" data-label="Jual"></td>
+        <td class="rank-num" data-label="Saldo"></td>
+        <td class="rank-perks"></td>
+        <td><button type="button" class="btn btn-green btn-sm" data-rank="${i}">Beli</button></td>`;
+      const cells = tr.children;
+      cells[0].textContent = r.name;
+      cells[0].style.color = r.color;
+      cells[1].textContent = price;
+      cells[2].textContent = r.homes;
+      cells[3].textContent = r.orders;
+      cells[4].textContent = r.mult;
+      cells[5].textContent = r.cash;
+      cells[6].textContent = r.perks;
+      body.appendChild(tr);
     });
   }
 
-  function renderDossier() {
-    const active = byId[selectedId];
-    if (!active) return;
-
-    if (codeEl) codeEl.textContent = active.code;
-    if (nameEl) nameEl.textContent = active.name;
-    if (taglineEl) taglineEl.textContent = active.tagline;
-
-    if (billingMode === 'permanent') {
-      if (priceMainEl) priceMainEl.textContent = formatRupiah(active.permPrice);
-      if (priceAltEl) priceAltEl.textContent = `Sekali bayar (opsi 30 hari: ${formatRupiah(active.monthPrice)})`;
-    } else {
-      if (priceMainEl) priceMainEl.textContent = `${formatRupiah(active.monthPrice)} / 30hr`;
-      if (priceAltEl) priceAltEl.textContent = `Langganan 30 hari (opsi permanen: ${formatRupiah(active.permPrice)})`;
-    }
-
-    if (statHomes) statHomes.textContent = `${active.homes} Titik`;
-    if (statOrders) statOrders.textContent = `${active.orders} Order`;
-    if (statShards) statShards.textContent = `+${active.shards} Shard`;
-    if (statCash) statCash.textContent = active.cashLabel;
-    if (statMult) statMult.textContent = `${active.mult}x`;
-
-    if (perksListEl) {
-      perksListEl.innerHTML = '';
-      active.perks.forEach((perkText) => {
-        const li = document.createElement('li');
-        li.textContent = perkText;
-        perksListEl.appendChild(li);
-      });
-    }
-
-    const compareId = compareSelect ? compareSelect.value : 'none';
-    const other = compareId !== 'none' && compareId !== active.id ? byId[compareId] : null;
-
-    if (!other) {
-      [deltaHomes, deltaOrders, deltaShards, deltaCash, deltaMult].forEach((el) => {
-        if (el) el.textContent = '';
-      });
-      if (compareSummary) {
-        compareSummary.textContent = compareId === active.id
-          ? 'Kamu sedang memilih rank yang sama pada pembanding. Pilih tier berbeda untuk melihat selisihnya.'
-          : 'Pilih salah satu tier di atas untuk melihat perbandingan angka dan selisih tarif.';
-      }
-    } else {
-      const shortOther = other.name.split(' ')[0];
-      if (deltaHomes) deltaHomes.textContent = `${formatSigned(active.homes - other.homes)} vs ${shortOther}`;
-      if (deltaOrders) deltaOrders.textContent = `${formatSigned(active.orders - other.orders)} vs ${shortOther}`;
-      if (deltaShards) deltaShards.textContent = `${formatSigned(active.shards - other.shards)} vs ${shortOther}`;
-      if (deltaCash) deltaCash.textContent = `${formatSigned(active.cashMillions - other.cashMillions, 'M')} vs ${shortOther}`;
-      const multDiff = Number((active.mult - other.mult).toFixed(2));
-      if (deltaMult) deltaMult.textContent = `${formatSigned(multDiff, 'x')} vs ${shortOther}`;
-
-      const activeCost = billingMode === 'permanent' ? active.permPrice : active.monthPrice;
-      const otherCost = billingMode === 'permanent' ? other.permPrice : other.monthPrice;
-      const costDiff = activeCost - otherCost;
-      const costPhrase = costDiff === 0
-        ? 'tarif sama persis'
-        : costDiff > 0
-          ? `selisih +${formatRupiah(costDiff)} lebih tinggi`
-          : `hemat ${formatRupiah(Math.abs(costDiff))}`;
-
-      if (compareSummary) {
-        compareSummary.textContent = `Dibanding ${other.name}: ${costPhrase} untuk masa aktif ${billingMode === 'permanent' ? 'Permanen' : '30 Hari'}.`;
-      }
-    }
-  }
-
-  function selectRank(rankId, focusTab) {
-    if (!byId[rankId]) return;
-    selectedId = rankId;
-
-    railButtons.forEach((btn) => {
-      const match = btn.getAttribute('data-rank-id') === rankId;
-      btn.setAttribute('aria-selected', match ? 'true' : 'false');
-      btn.tabIndex = match ? 0 : -1;
-      if (match) {
-        dossierPanel.setAttribute('aria-labelledby', btn.id);
-        if (focusTab) btn.focus();
-      }
-    });
-
-    renderDossier();
-  }
-
-  function setBilling(mode) {
-    billingMode = mode;
-    const isPerm = mode === 'permanent';
-    if (billPermBtn) {
-      billPermBtn.classList.toggle('is-active', isPerm);
-      billPermBtn.setAttribute('aria-pressed', isPerm ? 'true' : 'false');
-    }
-    if (billMonthBtn) {
-      billMonthBtn.classList.toggle('is-active', !isPerm);
-      billMonthBtn.setAttribute('aria-pressed', !isPerm ? 'true' : 'false');
-    }
-
-    railPrices.forEach((el) => {
-      const text = el.getAttribute(isPerm ? 'data-perm' : 'data-month');
-      if (text) el.textContent = text;
-    });
-
-    updateCompareOptionLabels();
-    renderDossier();
-  }
-
-  function setView(view) {
-    const isInspector = view === 'inspector';
-    if (viewInspectorBtn) {
-      viewInspectorBtn.classList.toggle('is-active', isInspector);
-      viewInspectorBtn.setAttribute('aria-pressed', isInspector ? 'true' : 'false');
-    }
-    if (viewTableBtn) {
-      viewTableBtn.classList.toggle('is-active', !isInspector);
-      viewTableBtn.setAttribute('aria-pressed', !isInspector ? 'true' : 'false');
-    }
-    if (inspectorView) inspectorView.hidden = !isInspector;
-    if (tableView) tableView.hidden = isInspector;
-  }
-
-  railButtons.forEach((btn, idx) => {
-    btn.tabIndex = idx === 0 ? 0 : -1;
+  toggles.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const id = btn.getAttribute('data-rank-id');
-      if (id) selectRank(id, false);
-    });
-    btn.addEventListener('keydown', (event) => {
-      let nextIdx = null;
-      if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-        nextIdx = (idx + 1) % railButtons.length;
-      } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-        nextIdx = (idx - 1 + railButtons.length) % railButtons.length;
-      }
-      if (nextIdx !== null) {
-        event.preventDefault();
-        const nextId = railButtons[nextIdx].getAttribute('data-rank-id');
-        if (nextId) selectRank(nextId, true);
-      }
+      period = btn.dataset.period;
+      toggles.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      render();
     });
   });
 
-  if (billPermBtn) billPermBtn.addEventListener('click', () => setBilling('permanent'));
-  if (billMonthBtn) billMonthBtn.addEventListener('click', () => setBilling('monthly'));
-  if (viewInspectorBtn) viewInspectorBtn.addEventListener('click', () => setView('inspector'));
-  if (viewTableBtn) viewTableBtn.addEventListener('click', () => setView('table'));
-
-  if (compareSelect) {
-    compareSelect.addEventListener('change', renderDossier);
-  }
-
-  jumpButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetRank = btn.getAttribute('data-rank-target');
-      if (!targetRank) return;
-      setView('inspector');
-      selectRank(targetRank, true);
-    });
+  body.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-rank]');
+    if (!btn) return;
+    const r = ranks[Number(btn.dataset.rank)];
+    const label = period === 'perm' ? `permanen, ${rupiah(r.perm)}` : `30 hari, ${rupiah(r.month)}`;
+    const msg = `Halo admin, mau beli rank ${r.name} (${label}). Nickname: `;
+    copyText(msg)
+      .then(() => {
+        toast(`Pesan buat rank ${r.name} disalin. Tempel di tiket Discord.`);
+        window.open(DISCORD_URL, '_blank', 'noopener');
+      })
+      .catch(() => window.open(DISCORD_URL, '_blank', 'noopener'));
   });
 
-  if (copyTicketBtn) {
-    copyTicketBtn.addEventListener('click', () => {
-      const active = byId[selectedId];
-      if (!active) return;
-      const periodLabel = billingMode === 'permanent'
-        ? `Permanen - ${formatRupiah(active.permPrice)}`
-        : `Bulanan 30 Hari - ${formatRupiah(active.monthPrice)}`;
-      const template = `Halo Admin LunexSMP, saya ingin membeli Rank ${active.name} (${periodLabel}). Nickname Minecraft: `;
-
-      copyTextToClipboard(template)
-        .then(() => {
-          copyTicketBtn.textContent = 'Format Tiket Tersalin';
-          copyTicketBtn.disabled = true;
-          showToast(`Format pesanan Rank ${active.name} disalin. Tempel di tiket Discord.`);
-          setTimeout(() => {
-            copyTicketBtn.textContent = 'Salin Format Pesan Tiket';
-            copyTicketBtn.disabled = false;
-          }, 1800);
-        })
-        .catch(() => {
-          showToast(template);
-        });
-    });
-  }
-
-  updateCompareOptionLabels();
-  renderDossier();
+  render();
 }
 
-function initRulesAccordion() {
-  const triggers = Array.from(document.querySelectorAll('.rule-trigger'));
+function initMenu() {
+  const btn = document.getElementById('menu-btn');
+  const nav = document.getElementById('nav');
+  if (!btn || !nav) return;
 
-  function setExpanded(trigger, expanded) {
-    const panelId = trigger.getAttribute('aria-controls');
-    const panel = panelId ? document.getElementById(panelId) : null;
-    const marker = trigger.querySelector('.rule-marker');
-    trigger.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-    if (panel) panel.hidden = !expanded;
-    if (marker) marker.textContent = expanded ? '-' : '+';
-  }
+  const close = () => {
+    nav.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+  };
 
-  triggers.forEach((trigger) => {
-    trigger.addEventListener('click', () => {
-      const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
-      setExpanded(trigger, !isExpanded);
-    });
-
-    trigger.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
-        setExpanded(trigger, false);
-      }
-    });
+  btn.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
   });
-}
-
-function initJoinTabs() {
-  const tabs = Array.from(document.querySelectorAll('.join-tab-btn'));
-  const panels = Array.from(document.querySelectorAll('.join-panel'));
-
-  if (!tabs.length) return;
-
-  function activateTab(index, focusTab) {
-    tabs.forEach((tab, idx) => {
-      const active = idx === index;
-      tab.setAttribute('aria-selected', active ? 'true' : 'false');
-      tab.tabIndex = active ? 0 : -1;
-    });
-    panels.forEach((panel, idx) => {
-      panel.hidden = idx !== index;
-    });
-    if (focusTab) tabs[index].focus();
-  }
-
-  tabs.forEach((tab, idx) => {
-    tab.tabIndex = idx === 0 ? 0 : -1;
-    tab.addEventListener('click', () => activateTab(idx, false));
-    tab.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        activateTab((idx + 1) % tabs.length, true);
-      } else if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        activateTab((idx - 1 + tabs.length) % tabs.length, true);
-      }
-    });
+  nav.addEventListener('click', (e) => {
+    if (e.target.closest('a')) close();
   });
-}
-
-function initMobileNav() {
-  const toggleBtn = document.getElementById('menu-toggle');
-  const nav = document.getElementById('primary-nav');
-  if (!toggleBtn || !nav) return;
-
-  function closeNav() {
-    toggleBtn.setAttribute('aria-expanded', 'false');
-    nav.classList.remove('is-open');
-  }
-
-  toggleBtn.addEventListener('click', () => {
-    const open = toggleBtn.getAttribute('aria-expanded') === 'true';
-    if (open) {
-      closeNav();
-    } else {
-      toggleBtn.setAttribute('aria-expanded', 'true');
-      nav.classList.add('is-open');
-    }
-  });
-
-  nav.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', closeNav);
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && nav.classList.contains('is-open')) {
-      closeNav();
-      toggleBtn.focus();
-    }
-  });
-
-  document.addEventListener('click', (event) => {
-    if (nav.classList.contains('is-open') && !nav.contains(event.target) && !toggleBtn.contains(event.target)) {
-      closeNav();
-    }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
   });
 }
