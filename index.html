@@ -32,6 +32,7 @@
 
       <nav class="nav" id="nav" aria-label="Navigasi">
         <a href="#fitur">Fitur</a>
+        <a href="#chat">Chat</a>
         <a href="#command">Command</a>
         <a href="#rank">Rank</a>
         <a href="#aturan">Aturan</a>
@@ -175,8 +176,43 @@
       </div>
     </section>
 
+    <!-- Live In-Game Chat -->
+    <section class="section section-alt" id="chat" aria-labelledby="chat-title">
+      <div class="wrap">
+        <div class="chat-head-row">
+          <div>
+            <h2 id="chat-title" class="h2">Chat in-game</h2>
+            <p class="lead">Obrolan langsung dari dalam server lewat DiscordSRV.</p>
+          </div>
+          <a href="https://dc.lunexsmp.my.id" target="_blank" rel="noopener noreferrer" class="btn btn-stone btn-sm">Ikut ngobrol di Discord</a>
+        </div>
+
+        <div class="live-chat" id="live-chat">
+          <div class="live-chat-bar">
+            <span class="live-chat-status">
+              <span class="live-dot" id="chat-dot" data-state="idle" aria-hidden="true"></span>
+              <span id="chat-status-text">Menyiapkan koneksi…</span>
+            </span>
+            <div class="live-chat-controls">
+              <button type="button" class="link-btn" id="chat-pause" hidden>Jeda</button>
+              <button type="button" class="link-btn" id="chat-refresh" hidden>Muat ulang</button>
+            </div>
+          </div>
+
+          <div class="live-chat-log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions" tabindex="0">
+            <p class="mc-empty" id="chat-empty">Memuat obrolan…</p>
+          </div>
+
+          <div class="live-chat-foot">
+            <span>Mode baca saja biar bebas spam. Mau balas? Langsung masuk game atau lewat Discord.</span>
+            <span id="chat-updated">&nbsp;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Commands -->
-    <section class="section section-alt" id="command" aria-labelledby="command-title">
+    <section class="section" id="command" aria-labelledby="command-title">
       <div class="wrap">
         <h2 id="command-title" class="h2">Command</h2>
         <p class="lead">Lupa command? Cari di sini, klik buat nyalin. Tekan <kbd>/</kbd> buat langsung ngetik.</p>
@@ -221,7 +257,7 @@
     </section>
 
     <!-- Ranks -->
-    <section class="section" id="rank" aria-labelledby="rank-title">
+    <section class="section section-alt" id="rank" aria-labelledby="rank-title">
       <div class="wrap">
         <div class="rank-head">
           <div>
@@ -260,7 +296,7 @@
     </section>
 
     <!-- Rules -->
-    <section class="section section-alt" id="aturan" aria-labelledby="aturan-title">
+    <section class="section" id="aturan" aria-labelledby="aturan-title">
       <div class="wrap rules">
         <div>
           <h2 id="aturan-title" class="h2">Aturan</h2>
@@ -297,7 +333,7 @@
     </section>
 
     <!-- Join -->
-    <section class="section" id="cara-masuk" aria-labelledby="join-title">
+    <section class="section section-alt" id="cara-masuk" aria-labelledby="join-title">
       <div class="wrap">
         <h2 id="join-title" class="h2">Cara masuk</h2>
         <p class="lead">Java dan Bedrock masuk ke dunia yang sama.</p>

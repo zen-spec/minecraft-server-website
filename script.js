@@ -1,5 +1,7 @@
 const HOST = 'play.lunexsmp.my.id';
 const DISCORD_URL = 'https://dc.lunexsmp.my.id';
+// Isi dengan URL Cloudflare Worker dari worker/README.md untuk menyalakan live chat DiscordSRV
+const CHAT_API_URL = '';
 
 document.addEventListener('DOMContentLoaded', () => {
   const toast = makeToast();
@@ -7,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initSplash();
   initEditionTabs();
   initStatus();
+  initLiveChat();
   initCommands();
   initRanks(toast);
   initMenu();
@@ -370,3 +373,169 @@ function initMenu() {
     if (e.key === 'Escape') close();
   });
 }
+
+function initLiveChat() {
+  const log = document.getElementById('chat-log');
+  const dot = document.getElementById('chat-dot');
+  const statusEl = document.getElementById('chat-status-text');
+  const updatedEl = document.getElementById('chat-updated');
+  const pauseBtn = document.getElementById('chat-pause');
+  const refreshBtn = document.getElementById('chat-refresh');
+  if (!log || !dot || !statusEl) return;
+
+  const endpoint = CHAT_API_URL.trim();
+  if (!endpoint) {
+    dot.dataset.state = 'idle';
+    statusEl.textContent = 'Belum terhubung';
+    log.innerHTML = '';
+    const p = document.createElement('p');
+    p.className = 'mc-empty';
+    p.textContent = 'Chat in-game belum disambungkan ke bridge DiscordSRV. Sambil nunggu, pantau obrolan langsung di Discord.';
+    log.appendChild(p);
+    return;
+  }
+
+  if (pauseBtn) pauseBtn.hidden = false;
+  if (refreshBtn) refreshBtn.hidden = false;
+
+  let paused = false;
+  let busy = false;
+  let lastKey = '';
+
+  function formatHour(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function renderMessages(messages) {
+    const key = messages.map((m) => m.id).join(',');
+    if (key === lastKey) return;
+    const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 48;
+    const firstRender = lastKey === '';
+    lastKey = key;
+
+    log.innerHTML = '';
+    if (!messages.length) {
+      const p = document.createElement('p');
+      p.className = 'mc-empty';
+      p.textContent = 'Belum ada chat terbaru di channel.';
+      log.appendChild(p);
+      return;
+    }
+
+    messages.forEach((m) => {
+      const row = document.createElement('div');
+      row.className = 'mc-line';
+      if (m.kind && m.kind !== 'chat') {
+        row.classList.add('mc-line-event', `mc-line-${m.kind}`);
+      }
+
+      const time = document.createElement('span');
+      time.className = 'mc-time';
+      time.textContent = formatHour(m.time);
+      row.appendChild(time);
+
+      if (m.kind === 'chat') {
+        const avatarSrc = m.avatar || (/^[A-Za-z0-9_.]{2,20}$/.test(m.author || '')
+          ? `https://mc-heads.net/avatar/${encodeURIComponent(m.author)}/18`
+          : '');
+        if (avatarSrc) {
+          const img = document.createElement('img');
+          img.className = 'mc-head';
+          img.src = avatarSrc;
+          img.alt = '';
+          img.width = 18;
+          img.height = 18;
+          img.loading = 'lazy';
+          row.appendChild(img);
+        }
+      }
+
+      const body = document.createElement('span');
+      body.className = 'mc-body';
+
+      if (m.kind === 'chat') {
+        if (m.source === 'discord') {
+          const tag = document.createElement('span');
+          tag.className = 'mc-tag';
+          tag.textContent = 'DC';
+          body.appendChild(tag);
+        }
+        const author = document.createElement('span');
+        author.className = 'mc-author';
+        author.textContent = `<${m.author}>`;
+        body.appendChild(author);
+        body.appendChild(document.createTextNode(m.text));
+      } else {
+        body.textContent = m.text;
+      }
+
+      row.appendChild(body);
+      log.appendChild(row);
+    });
+
+    if (firstRender || atBottom) {
+      log.scrollTop = log.scrollHeight;
+    }
+  }
+
+  async function pull() {
+    if (busy || paused) return;
+    busy = true;
+    if (refreshBtn) refreshBtn.disabled = true;
+
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const res = await fetch(endpoint, { signal: ctrl.signal });
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+      renderMessages(Array.isArray(data.messages) ? data.messages : []);
+      dot.dataset.state = 'live';
+      statusEl.textContent = 'Live · refresh tiap 5 detik';
+      if (updatedEl) {
+        const d = new Date();
+        updatedEl.textContent = `Update ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+      }
+    } catch {
+      dot.dataset.state = 'error';
+      statusEl.textContent = 'Gagal memuat chat';
+    } finally {
+      clearTimeout(t);
+      busy = false;
+      if (refreshBtn) refreshBtn.disabled = false;
+    }
+  }
+
+  if (pauseBtn) {
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.textContent = paused ? 'Lanjut' : 'Jeda';
+      if (paused) {
+        dot.dataset.state = 'paused';
+        statusEl.textContent = 'Dijeda';
+      } else {
+        pull();
+      }
+    });
+  }
+
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', () => {
+      const wasPaused = paused;
+      paused = false;
+      pull().finally(() => { paused = wasPaused; });
+    });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !paused) pull();
+  });
+
+  pull();
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && !paused) pull();
+  }, 5000);
+}
+
