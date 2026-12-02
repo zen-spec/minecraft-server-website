@@ -30,6 +30,7 @@ function cleanDiscordText(text) {
     .replace(/__(.+?)__/g, '$1')
     .replace(/~~(.+?)~~/g, '$1')
     .replace(/`([^`]+)`/g, '$1')
+    .replace(/\\([~_*`|>\\])/g, '$1')
     .trim();
 }
 
@@ -54,8 +55,8 @@ function normaliseMessage(msg) {
     if (!text) return null;
 
     let kind = 'event';
-    if (emb.color === 0x00ff00 || /joined the game|bergabung/i.test(text)) kind = 'join';
-    else if (emb.color === 0xff0000 || /left the game|keluar/i.test(text)) kind = 'leave';
+    if (emb.color === 0x00ff00 || /joined the (game|server)|bergabung/i.test(text)) kind = 'join';
+    else if (emb.color === 0xff0000 || /left the (game|server)|keluar/i.test(text)) kind = 'leave';
     else if (emb.color === 0x000000 || /was slain|died|blew up|fell|killed|terbunuh/i.test(text)) kind = 'death';
 
     return {
@@ -76,14 +77,16 @@ function normaliseMessage(msg) {
 
   let author = (msg.author && (msg.author.global_name || msg.author.username)) || 'Pemain';
   let source = isWebhook ? 'game' : 'discord';
+  let avatar = avatarUrl(msg.author);
 
-  // Jika DiscordSRV tidak pakai webhook (format: "NamaPemain » pesan" atau "**Nama** : pesan")
+  // Jika DiscordSRV tidak pakai webhook (format: "Rank NamaPemain » pesan")
   if (!isWebhook && isBot) {
-    const match = text.match(/^([^»>:]{2,32})\s*(?:»|>|:)\s*(.+)$/);
+    const match = text.match(/^([^»>:]{2,40})\s*(?:»|>|:)\s*(.+)$/);
     if (match) {
       author = match[1].trim();
       text = match[2].trim();
       source = 'game';
+      avatar = '';
     }
   }
 
@@ -92,7 +95,7 @@ function normaliseMessage(msg) {
     kind: 'chat',
     source,
     author,
-    avatar: avatarUrl(msg.author),
+    avatar,
     text,
     time: msg.timestamp
   };

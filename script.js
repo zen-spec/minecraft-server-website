@@ -1,7 +1,7 @@
 const HOST = 'play.lunexsmp.my.id';
 const DISCORD_URL = 'https://dc.lunexsmp.my.id';
-// Endpoint Cloudflare Worker (otomatis jalan lewat wrangler.jsonc di /api/chat)
-const CHAT_API_URL = '/api/chat';
+// Endpoint Cloudflare Worker (berfungsi di workers.dev, custom domain, maupun GitHub Pages)
+const CHAT_API_URL = 'https://minecraft-server-website.zenitymd.workers.dev/api/chat';
 
 document.addEventListener('DOMContentLoaded', () => {
   const toast = makeToast();
