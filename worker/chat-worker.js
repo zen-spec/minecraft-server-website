@@ -100,6 +100,13 @@ function normaliseMessage(msg) {
 
 export default {
   async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    // Jika di-deploy bersama Static Assets (wrangler.jsonc), hanya /api/chat yang diproses worker
+    if (env.ASSETS && url.pathname !== '/api/chat') {
+      return env.ASSETS.fetch(request);
+    }
+
     const headers = corsHeaders(env);
 
     if (request.method === 'OPTIONS') {
@@ -114,7 +121,7 @@ export default {
 
     // Cache 4 detik di edge Cloudflare supaya tidak kena rate-limit Discord API
     const cache = caches.default;
-    const cacheKey = new Request(new URL('/chat-cache', request.url).toString());
+    const cacheKey = new Request(new URL('/api/chat?v=1', request.url).toString());
     const cached = await cache.match(cacheKey);
     if (cached) {
       return new Response(cached.body, { status: cached.status, headers });

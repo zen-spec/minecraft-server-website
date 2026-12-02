@@ -1,7 +1,7 @@
 const HOST = 'play.lunexsmp.my.id';
 const DISCORD_URL = 'https://dc.lunexsmp.my.id';
-// Isi dengan URL Cloudflare Worker dari worker/README.md untuk menyalakan live chat DiscordSRV
-const CHAT_API_URL = '';
+// Endpoint Cloudflare Worker (otomatis jalan lewat wrangler.jsonc di /api/chat)
+const CHAT_API_URL = '/api/chat';
 
 document.addEventListener('DOMContentLoaded', () => {
   const toast = makeToast();
@@ -489,8 +489,20 @@ function initLiveChat() {
     const t = setTimeout(() => ctrl.abort(), 5000);
     try {
       const res = await fetch(endpoint, { signal: ctrl.signal });
-      if (!res.ok) throw new Error(res.status);
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (data.error === 'worker_not_configured') {
+          dot.dataset.state = 'idle';
+          statusEl.textContent = 'Menunggu konfigurasi bot Discord';
+          log.innerHTML = '';
+          const p = document.createElement('p');
+          p.className = 'mc-empty';
+          p.textContent = 'Bridge aktif, tinggal isi DISCORD_BOT_TOKEN dan DISCORD_CHANNEL_ID di Cloudflare Workers.';
+          log.appendChild(p);
+          return;
+        }
+        throw new Error(res.status);
+      }
       renderMessages(Array.isArray(data.messages) ? data.messages : []);
       dot.dataset.state = 'live';
       statusEl.textContent = 'Live · refresh tiap 5 detik';
