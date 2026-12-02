@@ -30,7 +30,7 @@
 7. **Cara masuk:** Java dan Bedrock berdampingan, port Bedrock disalin terpisah.
 
 ## 5. Gambar
-* Semua gambar di `images/` digambar pixel per pixel (SVG 16×16, `image-rendering: pixelated`). Tidak ada gambar AI.
+* Ikon item & blok di `images/` menggunakan tekstur asli Minecraft 1.21.4 (PNG `image-rendering: pixelated`) agar tajam dan autentik, bukan gambar AI atau ikon buatan kasar.
 * `terrain.svg` = strip bukit dengan pilar obsidian + End Crystal.
 * Kalau mau menambah screenshot asli, pakai tangkapan F2 dari server, bukan render.
 
