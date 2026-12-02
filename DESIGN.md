@@ -2,50 +2,53 @@
 
 ## 1. Identitas & Karakter
 * **Nama Server:** LunexSMP
-* **Genre / Tipe:** Economy PvP & Crystal PvP (CPvP)
-* **Karakter Visual:** Gelap, tegas, tajam, kompetitif. Atmosfer arena pertarungan berisiko tinggi tanpa elemen kartun atau gamer-neon murahan.
+* **Genre / Tipe:** Minecraft Economy PvP & Crystal PvP (CPvP) Indonesia (Java & Bedrock)
+* **Karakter Visual:** Editorial Arena Tegas. Permukaan batu arang hangat (basalt), garis struktural tajam 1px tanpa efek glow neon, tanpa kartu melayang berlapis shadow lembut, dan tanpa dekorasi pil berkedip khas template AI.
 * **Dial Antislop:** ENERGY 2 / RHYTHM 2 / MOTION 1
 
 ---
 
-## 2. Palet Warna (R-29: 2-3 Warna Inti + 1 Aksen)
-* **Warna Netral Utama (Background Base):** `#0b0c0e` (Deep Obsidian)
-* **Warna Netral Sekunder (Surface / Card):** `#14171d` (Dark Iron)
-* **Warna Border / Garis Pemisah:** `#222632` (Muted Slate)
-* **Warna Teks Primer:** `#f3f4f6` (Off-white, rasio kontras 16.5:1 terhadap background)
-* **Warna Teks Sekunder:** `#9ca3af` (Muted Grey, rasio kontras 7.5:1 terhadap background - lolos WCAG AA)
-* **Satu Aksen Terarah (Accent Flame):** `#ff462b` (Ember Crimson - fokus pada tombol aksi utama dan indikator aktif)
-* **Indikator Status:** `#22c55e` (Online Emerald), `#ef4444` (Offline Ruby)
+## 2. Palet Warna (R-29: 3 Warna Inti + 1 Aksen)
+* **Inti 1 - Arang Basalt (Background & Surface):**
+  * Base: `#11100f`
+  * Surface / Panel: `#181614`
+  * Elevated / Active Row: `#211e1b`
+  * Garis Struktural: `#2e2a25` dan `#3f3933`
+* **Inti 2 - Krem Kertas (Teks & Kontras Utama):**
+  * Teks Primer: `#f3efe6` (rasio kontras >15:1 terhadap base)
+  * Teks Sekunder: `#bdb4a7` (rasio kontras >8:1 terhadap surface)
+  * Teks Redup / Label: `#968c7e` (rasio kontras >5.0:1 terhadap elevated, lolos WCAG AA)
+* **Inti 3 - Pasir Hangat (Penanda Sekunder):**
+  * Highlight Sekunder: `#dfc291` (rasio kontras >10:1 terhadap base)
+* **1 Aksen Terarah - Merah Bara (Ember):**
+  * Fill Tombol Utama: `#c73216` dengan teks `#fffaf5` (rasio kontras 5.6:1, lolos WCAG AA)
+  * Teks / Garis Aksen di Latar Gelap: `#ff785a` (rasio kontras 6.8:1 terhadap surface)
+* **Indikator Status Fungsional:** `#3fb950` (Online), `#e5534b` (Offline / Gangguan)
 
 ---
 
 ## 3. Tipografi (R-06)
-* **Font Display / Judul:** `Chakra Petch` (Google Fonts, 600/700)
-  * *Alasan:* Potongan sudut geometris yang tajam memberikan kesan arena taktis dan kompetitif yang kuat.
-* **Font Konten / Body:** `Plus Jakarta Sans` (Google Fonts, 400/500/600)
-  * *Alasan:* Sans-serif modern dengan legibilitas tinggi untuk membaca aturan dan spesifikasi ekonomi dengan nyaman.
-* **Font Monospace / IP & Angka:** `JetBrains Mono` (Google Fonts, 500)
-  * *Alasan:* Kejelasan membaca alamat port dan IP server tanpa salah tafsir karakter.
+* **Display / Judul:** `Barlow Condensed` (Google Fonts, 600/700/800)
+  * *Alasan:* Proporsi kondensasi vertikal yang padat dan tegas seperti poster turnamen atau papan skor arena, membedakan identitas server dari huruf geometris/monospace generik buatan AI.
+* **Konten / Body:** `Plus Jakarta Sans` (Google Fonts, 400/500/600/700)
+  * *Alasan:* Nyaman dibaca untuk penjelasan mekanik, daftar hak rank, dan aturan komunitas berbahasa Indonesia dalam ukuran teks normal.
+* **Teknis / IP, Port, Command, Harga:** `IBM Plex Mono` (Google Fonts, 400/500/600)
+  * *Alasan:* Memisahkan karakter alamat IP (`play.lunexsmp.my.id`), port (`19132`), sintaks `/command`, dan nominal harga secara presisi serta sejajar dalam tabel.
 
 ---
 
-## 4. Ritme Layout (RHYTHM 2)
-* **Hero:** Asimetris dengan fokus pada alamat IP server yang siap salin dan badge status live.
-* **Fitur:** Modul flagship CPvP berukuran lebar diikuti 3 kolom breakdown sistem ekonomi (Spawner, Shard, Auction House).
-* **Store:** Grid perbandingan tier rank yang terstruktur dengan badge harga transparan.
-* **Aturan:** Accordion vertikal interaktif yang ringkas dan nyaman dinavigasi keyboard.
-* **Cara Join:** Tab switcher dua mode (Java vs Bedrock) dengan instruksi langkah demi langkah.
+## 4. Ritme Komposisi Halaman (RHYTHM 2)
+Setiap seksi memiliki struktur tata letak berbeda sesuai fungsi kontennya (bukan pengulangan judul tengah + grid kartu seragam):
+1. **Masthead Navigasi:** Baris tipis berbatas garis tegas dengan wordmark tipografi murni `LUNEXSMP` dan pintasan seksi langsung.
+2. **Hero Split Asimetris:** Tajuk utama di kiri; panel papan koneksi langsung (status pemain live + tombol salin terpisah untuk Java dan Host/Port Bedrock) di kanan.
+3. **Mekanik Inti (Ledger Bernomor):** Baris spesifikasi `01` (CPvP + slot placeholder jujur untuk screenshot F2 asli), `02` (Pasar `/ah` & `/orders` + inspektor slot hotbar in-game interaktif), dan `03` (3 kolom rata garis untuk Spawner, Team, dan RTP).
+4. **Direktori Command (Gaya Bar Chat MC):** Input pencarian langsung (`/` untuk fokus) + filter kategori + daftar baris tabel tipis siap salin + empty state nyata.
+5. **Studio Rank & Pembanding:** Pengalih periode Permanen/Bulanan + pemilih 8 tier di sisi kiri dengan lembar rincian lengkap & tombol salin format tiket Discord di kanan + mode tabel perbandingan penuh.
+6. **Aturan Server (Split 2 Kolom):** Kolom pengantar pelaporan bug/tiket yang mengunci di kiri + daftar akordeon bernomor di kanan.
+7. **Cara Gabung (2 Tab Platform):** Panduan langkah bernomor untuk Java/Pojav dan Bedrock dengan tombol salin Host dan Port `19132` terpisah agar pemain HP tidak salah tempel.
 
 ---
 
-## 5. Gerakan & Transisi (MOTION 1)
-* Gerakan terbatas pada hover state tombol, fokus keyboard, dan feedback klik tombol salin.
-* Seluruh animasi dinonaktifkan secara otomatis jika pengguna mengaktifkan `prefers-reduced-motion`.
-
----
-
-## 6. Pembenaran Keputusan Desain (R-31)
-* **Warna `#ff462b`:** Digunakan secara terukur hanya pada CTA penting agar hierarki visual langsung mengarahkan mata ke aksi utama (Salin IP / Join).
-* **Tata Letak Fitur Asimetris:** Menempatkan CPvP sebagai fitur unggulan utama di atas pilar ekonomi, menghindari kebosanan kartu seragam 3x3.
-* **Pemisah Garis Padat (Tanpa Glow Berlebih):** Menjaga keterbacaan tinggi di layar gelap tanpa silau visual AI-slop.
-* **Placeholder Screenshot Transparan:** Menghindari ilustrasi 3D generik yang tidak menggambarkan gameplay Minecraft asli.
+## 5. Gerakan & Aset (MOTION 1, R-23, R-38)
+* Tidak ada animasi berulang terus-menerus (tanpa titik berkedip atau kartu melayang). Transisi dibatasi pada perubahan fokus, hover tegas, dan umpan balik salin teks, serta dimatikan otomatis saat `prefers-reduced-motion: reduce` aktif.
+* Semua gambar render AI dihapus. Logo berupa wordmark teks tegas, pratinjau fitur memakai antarmuka slot in-game interaktif berbasis HTML/CSS, dan ruang tangkapan layar memakai placeholder berlabel jujur sampai pemilik menaruh screenshot F2 asli server.
