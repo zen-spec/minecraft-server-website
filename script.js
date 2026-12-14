@@ -1,10 +1,10 @@
 const HOST = 'play.lunexsmp.my.id';
 const DISCORD_URL = 'https://dc.lunexsmp.my.id';
-// Endpoint Cloudflare Worker (berfungsi di workers.dev, custom domain, maupun GitHub Pages)
 const CHAT_API_URL = 'https://minecraft-server-website.zenitymd.workers.dev/api/chat';
 
 document.addEventListener('DOMContentLoaded', () => {
   const toast = makeToast();
+  initScrollMotion();
   initCopy(toast);
   initSplash();
   initEditionTabs();
@@ -15,6 +15,49 @@ document.addEventListener('DOMContentLoaded', () => {
   initMenu();
 });
 
+function initScrollMotion() {
+  const progress = document.getElementById('scroll-progress');
+  const topbar = document.getElementById('topbar');
+  let ticking = false;
+
+  function updateScroll() {
+    ticking = false;
+    const y = window.scrollY || window.pageYOffset || 0;
+    if (topbar) topbar.classList.toggle('is-scrolled', y > 24);
+    if (progress) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      progress.style.transform = `scaleX(${ratio})`;
+    }
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateScroll);
+    }
+  }, { passive: true });
+  updateScroll();
+
+  const targets = document.querySelectorAll('[data-reveal]');
+  if (!targets.length) return;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) {
+    targets.forEach((el) => el.classList.add('is-visible'));
+    return;
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -36px 0px' });
+
+  targets.forEach((el) => observer.observe(el));
+}
+
 function makeToast() {
   const el = document.getElementById('toast');
   let timer;
@@ -23,14 +66,11 @@ function makeToast() {
     el.textContent = text;
     el.classList.add('show');
     clearTimeout(timer);
-    timer = setTimeout(() => el.classList.remove('show'), 2400);
+    timer = setTimeout(() => el.classList.remove('show'), 2500);
   };
 }
 
-function copyText(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    return navigator.clipboard.writeText(text);
-  }
+function fallbackCopy(text) {
   return new Promise((resolve, reject) => {
     const area = document.createElement('textarea');
     area.value = text;
@@ -43,6 +83,13 @@ function copyText(text) {
     area.remove();
     ok ? resolve() : reject(new Error('copy failed'));
   });
+}
+
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  }
+  return fallbackCopy(text);
 }
 
 function initCopy(toast) {
@@ -59,20 +106,20 @@ function initCopy(toast) {
           btn.classList.add('is-copied');
           setTimeout(() => btn.classList.remove('is-copied'), 1400);
         } else {
-          const original = btn.textContent;
-          btn.textContent = 'Tersalin';
+          const label = btn.querySelector('span') || btn;
+          const original = label.textContent;
+          label.textContent = 'Tersalin';
           btn.disabled = true;
           setTimeout(() => {
-            btn.textContent = original;
+            label.textContent = original;
             btn.disabled = false;
           }, 1400);
         }
       })
-      .catch(() => toast(`Gagal nyalin. Ketik manual: ${value}`));
+      .catch(() => toast(`Gagal menyalin. Ketik manual: ${value}`));
   });
 }
 
-// Random line each visit, like the yellow text on the title screen.
 function initSplash() {
   const el = document.getElementById('splash');
   if (!el) return;
@@ -90,14 +137,179 @@ function initSplash() {
 }
 
 function initEditionTabs() {
-  const tabs = document.querySelectorAll('.ip-tab');
-  const panels = document.querySelectorAll('[data-edition-panel]');
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const edition = tab.dataset.edition;
-      tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
-      panels.forEach((p) => { p.hidden = p.dataset.editionPanel !== edition; });
+  const wrap = document.querySelector('.edition-switch');
+  const tabs = Array.from(document.querySelectorAll('.ip-tab'));
+  const panels = Array.from(document.querySelectorAll('[data-edition-panel]'));
+  if (!tabs.length) return;
+
+  function activate(tab) {
+    const edition = tab.dataset.edition;
+    if (wrap) wrap.dataset.active = edition;
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+    panels.forEach((p) => { p.hidden = p.dataset.editionPanel !== edition; });
+  }
+
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => activate(tab));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus();
+      activate(next);
     });
+  });
+}
+function initCommands() {
+  const input = document.getElementById('cmd-search');
+  const chips = Array.from(document.querySelectorAll('.chip'));
+  const items = Array.from(document.querySelectorAll('#cmd-list li'));
+  const empty = document.getElementById('cmd-empty');
+  const reset = document.getElementById('cmd-reset');
+  if (!input || !items.length) return;
+
+  let cat = 'all';
+
+  function apply() {
+    const q = input.value.trim().toLowerCase().replace(/^\/+/, '');
+    let shown = 0;
+    items.forEach((li) => {
+      const text = `${li.dataset.k} ${li.textContent}`.toLowerCase();
+      const visible = (cat === 'all' || li.dataset.cat === cat) && (!q || text.includes(q));
+      li.hidden = !visible;
+      if (visible) shown += 1;
+    });
+    if (empty) empty.hidden = shown > 0;
+  }
+
+  function setCat(next) {
+    cat = next;
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.cat === cat)));
+    apply();
+  }
+
+  input.addEventListener('input', apply);
+  chips.forEach((c) => c.addEventListener('click', () => setCat(c.dataset.cat)));
+  if (reset) {
+    reset.addEventListener('click', () => {
+      input.value = '';
+      setCat('all');
+      input.focus();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const el = document.activeElement;
+    if (el && (el.matches('input, textarea, select') || el.isContentEditable)) return;
+    e.preventDefault();
+    input.focus();
+  });
+}
+
+function initRanks(toast) {
+  const ranks = [
+    { name: 'Nova', color: '#7fd6ff', perm: 30000, month: 10000, homes: 10, orders: 3, mult: '1.1x', cash: '5 jt', perks: 'Kit Nova, /ec, /hat, +4 shard' },
+    { name: 'Nova+', color: '#5fb8ff', perm: 70000, month: 20000, homes: 20, orders: 5, mult: '1.15x', cash: '12 jt', perks: 'Kit Nova+, /nick, /wb, +8 shard' },
+    { name: 'Apex', color: '#6cdb6c', perm: 80000, month: 25000, homes: 30, orders: 7, mult: '1.2x', cash: '30 jt', perks: 'Kit Apex, /anvil, /fly, +12 shard' },
+    { name: 'Custom', color: '#ff9ad5', perm: 90000, month: 30000, homes: 30, orders: 7, mult: '1.2x', cash: '30 jt', perks: 'Semua isi Apex + prefix buatan sendiri' },
+    { name: 'Vortex', color: '#ffb347', perm: 120000, month: 40000, homes: 40, orders: 10, mult: '1.3x', cash: '65 jt', perks: 'Kit Vortex, /repair, /nickcolor, +16 shard' },
+    { name: 'Zenith', color: '#ffe066', perm: 200000, month: 65000, homes: 50, orders: 13, mult: '1.35x', cash: '150 jt', perks: 'Drill 3x3, /repair all, /craft, /itemname, +20 shard' },
+    { name: 'Eclipse', color: '#ff6b5e', perm: 350000, month: 115000, homes: 60, orders: 16, mult: '1.4x', cash: '400 jt', perks: 'Kapak auto-sell, Drill 3x3, /flyspeed, +24 shard' },
+    { name: 'Infinity', color: '#f4f6fb', perm: 500000, month: 165000, homes: 70, orders: 20, mult: '1.5x', cash: '1 M', perks: 'Kit Infinity, Drill + kapak auto-sell, tiket prioritas, +28 shard' }
+  ];
+
+  const body = document.getElementById('rank-body');
+  const toggleWrap = document.querySelector('.period-toggle');
+  const toggles = Array.from(document.querySelectorAll('.toggle-btn'));
+  if (!body) return;
+
+  let period = 'perm';
+  const rupiah = (n) => `Rp${n.toLocaleString('id-ID')}`;
+
+  function render() {
+    body.innerHTML = '';
+    ranks.forEach((r, i) => {
+      const price = period === 'perm' ? rupiah(r.perm) : `${rupiah(r.month)}/bln`;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <th scope="row" class="rank-name"></th>
+        <td class="rank-price"></td>
+        <td class="rank-num" data-label="Home"></td>
+        <td class="rank-num" data-label="Order"></td>
+        <td class="rank-num" data-label="Sell"></td>
+        <td class="rank-num" data-label="Saldo Awal"></td>
+        <td class="rank-perks"></td>
+        <td><button type="button" class="btn btn-emerald btn-sm" data-rank="${i}">Beli</button></td>`;
+      const cells = tr.children;
+      cells[0].textContent = r.name;
+      cells[0].style.color = r.color;
+      cells[1].textContent = price;
+      cells[2].textContent = r.homes;
+      cells[3].textContent = r.orders;
+      cells[4].textContent = r.mult;
+      cells[5].textContent = r.cash;
+      cells[6].textContent = r.perks;
+      body.appendChild(tr);
+    });
+  }
+
+  toggles.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      period = btn.dataset.period;
+      if (toggleWrap) toggleWrap.dataset.active = period;
+      toggles.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      render();
+    });
+  });
+
+  body.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-rank]');
+    if (!btn) return;
+    const r = ranks[Number(btn.dataset.rank)];
+    const label = period === 'perm' ? `permanen, ${rupiah(r.perm)}` : `30 hari, ${rupiah(r.month)}`;
+    const msg = `Halo admin, mau beli rank ${r.name} (${label}). Nickname: `;
+    copyText(msg)
+      .then(() => {
+        toast(`Pesan untuk rank ${r.name} disalin. Tempel di tiket Discord.`);
+        window.open(DISCORD_URL, '_blank', 'noopener');
+      })
+      .catch(() => window.open(DISCORD_URL, '_blank', 'noopener'));
+  });
+
+  render();
+}
+
+function initMenu() {
+  const btn = document.getElementById('menu-btn');
+  const nav = document.getElementById('nav');
+  const topbar = document.getElementById('topbar');
+  if (!btn || !nav) return;
+
+  const close = () => {
+    nav.classList.remove('open');
+    if (topbar) topbar.classList.remove('is-menu-open');
+    btn.setAttribute('aria-expanded', 'false');
+  };
+
+  btn.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    if (topbar) topbar.classList.toggle('is-menu-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  nav.addEventListener('click', (e) => {
+    if (e.target.closest('a')) close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) {
+      close();
+      btn.focus();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)) {
+      close();
+    }
   });
 }
 
@@ -193,34 +405,34 @@ function initStatus() {
   async function refresh() {
     if (busy) return;
     busy = true;
-    if (refreshBtn) refreshBtn.disabled = true;
+    if (refreshBtn) { refreshBtn.disabled = true; refreshBtn.classList.add('is-busy'); }
     ping.dataset.state = 'loading';
 
     try {
       const s = await query();
       if (s.online) {
         ping.dataset.state = 'online';
-        count.textContent = s.max ? `${s.now}/${s.max}` : `${s.now} online`;
+        count.textContent = s.max ? `${s.now}/${s.max} pemain` : `${s.now} online`;
         motd.textContent = s.motd || 'Server online. Gas masuk.';
         if (s.icon && icon) icon.src = s.icon;
         renderHeads(s.names);
       } else {
         ping.dataset.state = 'offline';
-        count.textContent = '';
-        motd.textContent = 'Server lagi offline atau maintenance. Cek info di Discord.';
+        count.textContent = 'Offline';
+        motd.textContent = 'Server sedang offline atau maintenance. Cek info di Discord.';
         if (icon) icon.src = defaultIcon;
         renderHeads([]);
       }
       time.textContent = stamp();
     } catch {
       ping.dataset.state = 'offline';
-      count.textContent = '';
-      motd.textContent = 'Status gak kebaca dari sini. Coba langsung masuk dari Minecraft.';
+      count.textContent = 'Tidak terbaca';
+      motd.textContent = 'Status tidak terbaca dari sini. Coba langsung masuk dari Minecraft.';
       time.textContent = 'Gagal ngecek';
       renderHeads([]);
     } finally {
       busy = false;
-      if (refreshBtn) refreshBtn.disabled = false;
+      if (refreshBtn) { refreshBtn.disabled = false; refreshBtn.classList.remove('is-busy'); }
     }
   }
 
@@ -233,146 +445,6 @@ function initStatus() {
   setInterval(refresh, 60000);
 }
 
-function initCommands() {
-  const input = document.getElementById('cmd-search');
-  const chips = Array.from(document.querySelectorAll('.chip'));
-  const items = Array.from(document.querySelectorAll('#cmd-list li'));
-  const empty = document.getElementById('cmd-empty');
-  const reset = document.getElementById('cmd-reset');
-  if (!input || !items.length) return;
-
-  let cat = 'all';
-
-  function apply() {
-    const q = input.value.trim().toLowerCase().replace(/^\/+/, '');
-    let shown = 0;
-    items.forEach((li) => {
-      const text = `${li.dataset.k} ${li.textContent}`.toLowerCase();
-      const visible = (cat === 'all' || li.dataset.cat === cat) && (!q || text.includes(q));
-      li.hidden = !visible;
-      if (visible) shown += 1;
-    });
-    if (empty) empty.hidden = shown > 0;
-  }
-
-  function setCat(next) {
-    cat = next;
-    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.cat === cat)));
-    apply();
-  }
-
-  input.addEventListener('input', apply);
-  chips.forEach((c) => c.addEventListener('click', () => setCat(c.dataset.cat)));
-  if (reset) {
-    reset.addEventListener('click', () => {
-      input.value = '';
-      setCat('all');
-      input.focus();
-    });
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
-    const el = document.activeElement;
-    if (el && (el.matches('input, textarea, select') || el.isContentEditable)) return;
-    e.preventDefault();
-    input.focus();
-  });
-}
-
-function initRanks(toast) {
-  // Data unchanged from the previous site; edit here when prices change.
-  const ranks = [
-    { name: 'Nova', color: '#7fd6ff', perm: 30000, month: 10000, homes: 10, orders: 3, mult: '1.1x', cash: '5 jt', perks: 'Kit Nova, /ec, /hat, +4 shard' },
-    { name: 'Nova+', color: '#5fb8ff', perm: 70000, month: 20000, homes: 20, orders: 5, mult: '1.15x', cash: '12 jt', perks: 'Kit Nova+, /nick, /wb, +8 shard' },
-    { name: 'Apex', color: '#6cdb6c', perm: 80000, month: 25000, homes: 30, orders: 7, mult: '1.2x', cash: '30 jt', perks: 'Kit Apex, /anvil, /fly, +12 shard' },
-    { name: 'Custom', color: '#ff9ad5', perm: 90000, month: 30000, homes: 30, orders: 7, mult: '1.2x', cash: '30 jt', perks: 'Semua isi Apex + prefix buatan sendiri' },
-    { name: 'Vortex', color: '#ffb347', perm: 120000, month: 40000, homes: 40, orders: 10, mult: '1.3x', cash: '65 jt', perks: 'Kit Vortex, /repair, /nickcolor, +16 shard' },
-    { name: 'Zenith', color: '#ffe066', perm: 200000, month: 65000, homes: 50, orders: 13, mult: '1.35x', cash: '150 jt', perks: 'Drill 3x3, /repair all, /craft, /itemname, +20 shard' },
-    { name: 'Eclipse', color: '#ff6b5e', perm: 350000, month: 115000, homes: 60, orders: 16, mult: '1.4x', cash: '400 jt', perks: 'Kapak auto-sell, Drill 3x3, /flyspeed, +24 shard' },
-    { name: 'Infinity', color: '#f2f2f2', perm: 500000, month: 165000, homes: 70, orders: 20, mult: '1.5x', cash: '1 M', perks: 'Kit Infinity, Drill + kapak auto-sell, tiket diprioritaskan, +28 shard' }
-  ];
-
-  const body = document.getElementById('rank-body');
-  const toggles = Array.from(document.querySelectorAll('.toggle-btn'));
-  if (!body) return;
-
-  let period = 'perm';
-  const rupiah = (n) => `Rp${n.toLocaleString('id-ID')}`;
-
-  function render() {
-    body.innerHTML = '';
-    ranks.forEach((r, i) => {
-      const price = period === 'perm' ? rupiah(r.perm) : `${rupiah(r.month)}/bln`;
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <th scope="row" class="rank-name"></th>
-        <td class="rank-price"></td>
-        <td class="rank-num" data-label="Home"></td>
-        <td class="rank-num" data-label="Order"></td>
-        <td class="rank-num" data-label="Jual"></td>
-        <td class="rank-num" data-label="Saldo"></td>
-        <td class="rank-perks"></td>
-        <td><button type="button" class="btn btn-green btn-sm" data-rank="${i}">Beli</button></td>`;
-      const cells = tr.children;
-      cells[0].textContent = r.name;
-      cells[0].style.color = r.color;
-      cells[1].textContent = price;
-      cells[2].textContent = r.homes;
-      cells[3].textContent = r.orders;
-      cells[4].textContent = r.mult;
-      cells[5].textContent = r.cash;
-      cells[6].textContent = r.perks;
-      body.appendChild(tr);
-    });
-  }
-
-  toggles.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      period = btn.dataset.period;
-      toggles.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      render();
-    });
-  });
-
-  body.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-rank]');
-    if (!btn) return;
-    const r = ranks[Number(btn.dataset.rank)];
-    const label = period === 'perm' ? `permanen, ${rupiah(r.perm)}` : `30 hari, ${rupiah(r.month)}`;
-    const msg = `Halo admin, mau beli rank ${r.name} (${label}). Nickname: `;
-    copyText(msg)
-      .then(() => {
-        toast(`Pesan buat rank ${r.name} disalin. Tempel di tiket Discord.`);
-        window.open(DISCORD_URL, '_blank', 'noopener');
-      })
-      .catch(() => window.open(DISCORD_URL, '_blank', 'noopener'));
-  });
-
-  render();
-}
-
-function initMenu() {
-  const btn = document.getElementById('menu-btn');
-  const nav = document.getElementById('nav');
-  if (!btn || !nav) return;
-
-  const close = () => {
-    nav.classList.remove('open');
-    btn.setAttribute('aria-expanded', 'false');
-  };
-
-  btn.addEventListener('click', () => {
-    const open = nav.classList.toggle('open');
-    btn.setAttribute('aria-expanded', String(open));
-  });
-  nav.addEventListener('click', (e) => {
-    if (e.target.closest('a')) close();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') close();
-  });
-}
 
 function initLiveChat() {
   const log = document.getElementById('chat-log');
