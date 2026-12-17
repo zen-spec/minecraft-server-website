@@ -1,7 +1,0 @@
-worker/
-wrangler.jsonc
-DESIGN.md
-GEMINI.md
-.git/
-.gitignore
-.assetsignore

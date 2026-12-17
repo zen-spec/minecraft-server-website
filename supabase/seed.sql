@@ -1,0 +1,14 @@
+-- ============================================================================
+-- Lunex Community — Seed Data Notes
+-- ============================================================================
+-- Intentionally left non-destructive and credential-free.
+--
+-- Auth users, member profiles, and privileged roles must NOT be seeded with
+-- hardcoded passwords or automatic owner promotions.
+--
+-- To promote a verified user to owner after they register, run this explicitly
+-- as a database administrator inside Supabase SQL Editor or a privileged session:
+--
+--   UPDATE public.user_roles
+--   SET role = 'owner'
+--   WHERE user_id = '<TARGET_AUTH_USER_UUID>';
