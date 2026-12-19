@@ -1,5 +1,7 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { createPublicAnonClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { resolveAuthorizedAvatarUrl } from "@/lib/supabase/storage";
 import { buildExcerpt } from "@/features/schematics/utils/formatters";
@@ -167,24 +169,63 @@ export async function mapSchematicSummary(
   };
 }
 
+async function fetchActiveSchematicCategoriesPublic(): Promise<
+  SchematicCategoryItem[]
+> {
+  if (!isSupabaseConfigured()) return [];
+
+  const supabase = createPublicAnonClient();
+  const { data, error, status } = await supabase
+    .from("schematic_categories")
+    .select(
+      "id, name, slug, description, icon, display_order, is_active, created_at, updated_at"
+    )
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    translateSchematicDbError(error, "list_schematic_categories", status);
+  }
+
+  return (data ?? []).map(mapSchematicCategoryRow);
+}
+
+const getCachedActiveSchematicCategories = unstable_cache(
+  fetchActiveSchematicCategoriesPublic,
+  ["schematic-active-categories-v1"],
+  {
+    revalidate: 300,
+    tags: ["schematic-categories"],
+  }
+);
+
 export async function listSchematicCategoriesDal(options?: {
   includeInactive?: boolean;
 }): Promise<SchematicCategoryItem[]> {
   if (!isSupabaseConfigured()) return [];
 
+  if (!options?.includeInactive) {
+    try {
+      return await getCachedActiveSchematicCategories();
+    } catch (err) {
+      if (
+        err instanceof Error &&
+        err.message.includes("incrementalCache missing")
+      ) {
+        return fetchActiveSchematicCategoriesPublic();
+      }
+      throw err;
+    }
+  }
+
   const supabase = await createClient();
-  let query = supabase
+  const { data, error, status } = await supabase
     .from("schematic_categories")
     .select(
       "id, name, slug, description, icon, display_order, is_active, created_at, updated_at"
     )
     .order("display_order", { ascending: true });
 
-  if (!options?.includeInactive) {
-    query = query.eq("is_active", true);
-  }
-
-  const { data, error, status } = await query;
   if (error) {
     translateSchematicDbError(error, "list_schematic_categories", status);
   }
@@ -197,13 +238,18 @@ export async function getSchematicCategoryBySlugDal(
 ): Promise<SchematicCategoryItem | null> {
   if (!isSupabaseConfigured()) return null;
 
+  const normalized = slug.trim().toLowerCase();
+  const active = await listSchematicCategoriesDal({ includeInactive: false });
+  const hit = active.find((c) => c.slug === normalized);
+  if (hit) return hit;
+
   const supabase = await createClient();
   const { data, error, status } = await supabase
     .from("schematic_categories")
     .select(
       "id, name, slug, description, icon, display_order, is_active, created_at, updated_at"
     )
-    .eq("slug", slug)
+    .eq("slug", normalized)
     .maybeSingle();
 
   if (error) {
@@ -287,12 +333,6 @@ export async function listSchematicsDal(params: {
       .order("id", { ascending: false });
   }
 
-  const { data, error, count, status } = await query.range(from, to);
-  if (error) {
-    translateSchematicDbError(error, "list_schematics", status);
-  }
-
-  let featuredRows: JoinedSchematicRow[] = [];
   const isUnfiltered =
     !searchClean &&
     !params.categoryId &&
@@ -300,17 +340,27 @@ export async function listSchematicsDal(params: {
     (!params.fileFormat || params.fileFormat === "all") &&
     page === 1;
 
-  if (isUnfiltered) {
-    const { data: fData } = await supabase
-      .from("schematics")
-      .select(SCHEMATIC_SELECT)
-      .eq("status", "approved")
-      .eq("is_featured", true)
-      .is("deleted_at", null)
-      .order("published_at", { ascending: false })
-      .limit(3);
-    featuredRows = (fData ?? []) as unknown as JoinedSchematicRow[];
+  const [mainRes, featuredRes] = await Promise.all([
+    query.range(from, to),
+    isUnfiltered
+      ? supabase
+          .from("schematics")
+          .select(SCHEMATIC_SELECT)
+          .eq("status", "approved")
+          .eq("is_featured", true)
+          .is("deleted_at", null)
+          .order("published_at", { ascending: false })
+          .limit(3)
+      : Promise.resolve({ data: null }),
+  ]);
+
+  if (mainRes.error) {
+    translateSchematicDbError(mainRes.error, "list_schematics", mainRes.status);
   }
+
+  const data = mainRes.data;
+  const count = mainRes.count;
+  const featuredRows = (featuredRes.data ?? []) as unknown as JoinedSchematicRow[];
 
   const rows = (data ?? []) as unknown as JoinedSchematicRow[];
   const allIds = Array.from(
@@ -372,24 +422,27 @@ export async function getSchematicBySlugDal(params: {
   if (!data) return null;
 
   const row = data as unknown as JoinedSchematicRow;
-  const favoritedSet = new Set<string>();
-  if (params.viewerUserId) {
-    const { data: fav } = await supabase
-      .from("schematic_favorites")
-      .select("schematic_id")
-      .eq("user_id", params.viewerUserId)
+  const [favRes, versionRes] = await Promise.all([
+    params.viewerUserId
+      ? supabase
+          .from("schematic_favorites")
+          .select("schematic_id")
+          .eq("user_id", params.viewerUserId)
+          .eq("schematic_id", row.id)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+    supabase
+      .from("schematic_versions")
+      .select(
+        "id, schematic_id, version_label, file_format, file_size, changelog, status, rejection_reason, created_at"
+      )
       .eq("schematic_id", row.id)
-      .maybeSingle();
-    if (fav) favoritedSet.add(row.id);
-  }
+      .order("created_at", { ascending: false }),
+  ]);
 
-  const { data: versionRows } = await supabase
-    .from("schematic_versions")
-    .select(
-      "id, schematic_id, version_label, file_format, file_size, changelog, status, rejection_reason, created_at"
-    )
-    .eq("schematic_id", row.id)
-    .order("created_at", { ascending: false });
+  const favoritedSet = new Set<string>();
+  if (favRes.data) favoritedSet.add(row.id);
+  const versionRows = versionRes.data;
 
   const summary = await mapSchematicSummary(row, {
     viewerUserId: params.viewerUserId,

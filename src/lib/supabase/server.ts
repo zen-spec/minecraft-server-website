@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
@@ -8,7 +9,7 @@ import type { Database } from "@/types/database";
  * Creates a fresh per-request Supabase SSR client bound to Next.js request cookies.
  * Never store or reuse this instance across requests.
  */
-export async function createClient() {
+export const createClient = cache(async function createClient() {
   const { url, publishableKey } = getSupabasePublicConfig();
   const cookieStore = await cookies();
 
@@ -29,4 +30,4 @@ export async function createClient() {
       },
     },
   });
-}
+});

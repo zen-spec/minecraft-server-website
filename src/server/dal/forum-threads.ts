@@ -220,7 +220,7 @@ export async function getThreadBySlug(
   let viewerHasBookmarked = false;
 
   if (viewerUserId) {
-    const [likeRes, bookmarkRes] = await Promise.all([
+    const [likeRes, bookmarkRes, author] = await Promise.all([
       supabase
         .from("forum_thread_likes")
         .select("id")
@@ -233,9 +233,33 @@ export async function getThreadBySlug(
         .eq("thread_id", row.id)
         .eq("user_id", viewerUserId)
         .maybeSingle(),
+      mapAuthor(row.author_id, row.author, viewerUserId),
     ]);
     viewerHasLiked = Boolean(likeRes.data);
     viewerHasBookmarked = Boolean(bookmarkRes.data);
+
+    return {
+      id: row.id,
+      slug: row.slug,
+      title: row.title,
+      excerpt: extractPlainTextExcerpt(row.content),
+      content: row.content,
+      status: row.status as ForumContentStatus,
+      isPinned: row.is_pinned,
+      isLocked: row.is_locked,
+      viewCount: Number(row.view_count ?? 0),
+      replyCount: Number(row.reply_count ?? 0),
+      reactionCount: Number(row.reaction_count ?? 0),
+      lastActivityAt: row.last_activity_at,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      viewerHasLiked,
+      viewerHasBookmarked,
+      category: row.category
+        ? mapCategoryRow(row.category)
+        : fallbackCategory(row.category_id),
+      author,
+    };
   }
 
   return {

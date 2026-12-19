@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { AuthorizationError } from "@/lib/security/authorization";
 import { SchematicRepositoryError } from "@/server/dal/schematic-errors";
 import {
@@ -360,6 +360,7 @@ export async function manageSchematicCategoryAction(
 
   try {
     const cat = await manageSchematicCategory(parsed.data);
+    revalidateTag("schematic-categories");
     revalidatePath("/schematics");
     revalidatePath("/schematics/upload");
     revalidatePath("/schematics/moderation");

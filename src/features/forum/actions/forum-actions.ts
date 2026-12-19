@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { logServerError } from "@/lib/logging/server-logger";
 import { AuthorizationError } from "@/lib/security/authorization";
 import { ForumRepositoryError } from "@/server/dal/forum-errors";
@@ -334,6 +334,7 @@ export async function manageCategoryAction(
 
   try {
     await manageCategory(parsed.data);
+    revalidateTag("forum-categories");
     revalidatePath("/forum");
     revalidatePath("/forum/create");
     revalidatePath("/forum/moderation");

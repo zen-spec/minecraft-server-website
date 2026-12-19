@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { User } from "@supabase/supabase-js";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -61,13 +62,15 @@ export async function fetchVerifiedSupabaseUserSafely(
   }
 }
 
-export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
-  if (!isSupabaseConfigured()) {
-    return null;
-  }
+export const getCurrentUser = cache(
+  async function getCurrentUser(): Promise<AuthenticatedUser | null> {
+    if (!isSupabaseConfigured()) {
+      return null;
+    }
 
-  return fetchVerifiedSupabaseUserSafely(async () => createClient());
-}
+    return fetchVerifiedSupabaseUserSafely(async () => createClient());
+  }
+);
 
 export async function requireUser(): Promise<AuthenticatedUser> {
   const user = await getCurrentUser();
@@ -77,29 +80,30 @@ export async function requireUser(): Promise<AuthenticatedUser> {
   return user;
 }
 
-export async function getStaffMembership(
-  userId?: string
-): Promise<StaffMembershipInfo> {
-  const currentUser = await getCurrentUser();
-  const resolvedUserId = userId ?? currentUser?.id;
+export const getStaffMembership = cache(
+  async function getStaffMembership(
+    userId?: string
+  ): Promise<StaffMembershipInfo> {
+    const resolvedUserId = userId ?? (await getCurrentUser())?.id;
 
-  if (!resolvedUserId) {
+    if (!resolvedUserId) {
+      return {
+        isStaff: false,
+        role: "member",
+        highestRole: null,
+      };
+    }
+
+    const role = await getCurrentUserRole(resolvedUserId);
+    const highestRole = roleToStaffRole(role);
+
     return {
-      isStaff: false,
-      role: "member",
-      highestRole: null,
+      isStaff: Boolean(highestRole),
+      role,
+      highestRole,
     };
   }
-
-  const role = await getCurrentUserRole(resolvedUserId);
-  const highestRole = roleToStaffRole(role);
-
-  return {
-    isStaff: Boolean(highestRole),
-    role,
-    highestRole,
-  };
-}
+);
 
 export function assertStaffAuthorization(
   staff: StaffMembershipInfo,

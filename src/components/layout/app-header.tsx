@@ -17,9 +17,14 @@ import type { PrivateMemberProfile } from "@/types/profile";
 interface AppHeaderProps {
   initialUser: AuthenticatedUser | null;
   initialProfile: PrivateMemberProfile | null;
+  isAuthLoading?: boolean;
 }
 
-export function AppHeader({ initialUser, initialProfile }: AppHeaderProps) {
+export function AppHeader({
+  initialUser,
+  initialProfile,
+  isAuthLoading = false,
+}: AppHeaderProps) {
   const pathname = usePathname();
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -93,7 +98,14 @@ export function AppHeader({ initialUser, initialProfile }: AppHeaderProps) {
               </kbd>
             </button>
 
-            {isAuthenticated && initialUser ? (
+            {isAuthLoading ? (
+              <div
+                aria-hidden="true"
+                className="hidden md:flex shrink-0 items-center gap-2 border-l border-[#242a3d] pl-2.5"
+              >
+                <span className="h-10 w-24 rounded-md bg-[#141722] animate-pulse" />
+              </div>
+            ) : isAuthenticated && initialUser ? (
               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                 <NotificationMenu />
                 <div className="hidden sm:block">

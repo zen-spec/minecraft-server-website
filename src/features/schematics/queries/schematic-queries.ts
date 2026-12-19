@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { getCurrentUser, getStaffMembership } from "@/lib/security/authorization";
 import {
   getSchematicBySlug,
@@ -51,26 +52,28 @@ export async function loadSchematicUploadData() {
   return { categories, user };
 }
 
-export async function loadSchematicDetailData(slug: string) {
-  const schematic = await getSchematicBySlug(slug);
-  if (!schematic) return null;
+export const loadSchematicDetailData = cache(
+  async function loadSchematicDetailData(slug: string) {
+    const schematic = await getSchematicBySlug(slug);
+    if (!schematic) return null;
 
-  const [related, categories, currentUser] = await Promise.all([
-    listRelatedSchematics(schematic.id, schematic.category.id, 3),
-    listSchematicCategories(),
-    getCurrentUser(),
-  ]);
+    const [related, categories, currentUser] = await Promise.all([
+      listRelatedSchematics(schematic.id, schematic.category.id, 3),
+      listSchematicCategories(),
+      getCurrentUser(),
+    ]);
 
-  const staff = currentUser ? await getStaffMembership(currentUser.id) : null;
+    const staff = currentUser ? await getStaffMembership(currentUser.id) : null;
 
-  return {
-    schematic,
-    related,
-    categories,
-    currentUser,
-    staffRole: staff?.highestRole ?? null,
-  };
-}
+    return {
+      schematic,
+      related,
+      categories,
+      currentUser,
+      staffRole: staff?.highestRole ?? null,
+    };
+  }
+);
 
 export async function loadSchematicModerationData() {
   const [user, categories] = await Promise.all([
@@ -97,11 +100,13 @@ export async function loadSchematicModerationData() {
   };
 }
 
-export async function loadDashboardSchematicsData() {
-  const [uploads, favorites] = await Promise.all([
-    listMemberUploads().catch(() => []),
-    listMemberFavorites().catch(() => []),
-  ]);
+export const loadDashboardSchematicsData = cache(
+  async function loadDashboardSchematicsData() {
+    const [uploads, favorites] = await Promise.all([
+      listMemberUploads().catch(() => []),
+      listMemberFavorites().catch(() => []),
+    ]);
 
-  return { uploads, favorites };
-}
+    return { uploads, favorites };
+  }
+);

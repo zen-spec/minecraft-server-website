@@ -67,6 +67,7 @@ export function ForumThreadCard({ thread }: { thread: ForumThreadSummary }) {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#22273a] pt-3.5 text-xs text-[#adb6cf]">
         <Link
           href={`/members/${thread.author.username}`}
+          prefetch={false}
           className="inline-flex items-center gap-2 rounded py-0.5 hover:text-[#f1f3f9]"
         >
           <UserAvatar

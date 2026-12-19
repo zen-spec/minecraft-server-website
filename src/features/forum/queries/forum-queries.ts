@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { getCurrentUser, getStaffMembership } from "@/lib/security/authorization";
 import {
   getThreadBySlug,
@@ -48,7 +49,9 @@ export async function loadForumCreateData() {
   return { categories, user };
 }
 
-export async function loadThreadDetailData(slug: string) {
+export const loadThreadDetailData = cache(async function loadThreadDetailData(
+  slug: string
+) {
   const thread = await getThreadBySlug(slug);
   if (!thread) {
     return null;
@@ -75,7 +78,7 @@ export async function loadThreadDetailData(slug: string) {
     currentUser: user,
     staffRole: staff?.highestRole ?? null,
   };
-}
+});
 
 export async function loadForumModerationData() {
   const [user, categories] = await Promise.all([

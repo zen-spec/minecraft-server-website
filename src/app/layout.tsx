@@ -1,10 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Chakra_Petch, JetBrains_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 import { AppHeader } from "@/components/layout/app-header";
+import { AppHeaderServer } from "@/components/layout/app-header-server";
 import { AppFooter } from "@/components/layout/app-footer";
 import { ToastProvider } from "@/components/layout/toast-provider";
-import { loadCurrentMemberContext } from "@/features/profiles/queries/profile-queries";
 import { siteConfig } from "@/data/site-config";
 
 const manrope = Manrope({
@@ -37,13 +38,11 @@ export const metadata: Metadata = {
   description: siteConfig.description,
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const memberContext = await loadCurrentMemberContext();
-
   return (
     <html
       lang="en"
@@ -53,10 +52,17 @@ export default async function RootLayout({
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        <AppHeader
-          initialUser={memberContext.user}
-          initialProfile={memberContext.profile}
-        />
+        <Suspense
+          fallback={
+            <AppHeader
+              initialUser={null}
+              initialProfile={null}
+              isAuthLoading
+            />
+          }
+        >
+          <AppHeaderServer />
+        </Suspense>
         <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
           {children}
         </main>

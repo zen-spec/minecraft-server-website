@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, hasSupabaseSecretKey } from "@/lib/supabase/admin";
@@ -66,7 +67,26 @@ export function createPreviewSignedUrlResolver(deps: PreviewUrlSignerDeps) {
   };
 }
 
-export const resolveAuthorizedPreviewUrl = createPreviewSignedUrlResolver({
+const resolveAuthorizedPreviewUrlCached = cache(
+  async (
+    authorId: string,
+    previewPath: string | null,
+    status: string,
+    deletedAt: string | null,
+    viewerUserId: string | null,
+    isStaff: boolean
+  ) =>
+    resolveAuthorizedPreviewUrlImpl({
+      authorId,
+      previewPath,
+      status,
+      deletedAt,
+      viewerUserId,
+      isStaff,
+    })
+);
+
+const resolveAuthorizedPreviewUrlImpl = createPreviewSignedUrlResolver({
   isConfigured: isSupabaseConfigured,
   hasSecretKey: hasSupabaseSecretKey,
   signWithAdmin: async (path, ttl) => {
@@ -84,6 +104,24 @@ export const resolveAuthorizedPreviewUrl = createPreviewSignedUrlResolver({
     return error || !data?.signedUrl ? null : data.signedUrl;
   },
 });
+
+export async function resolveAuthorizedPreviewUrl(params: {
+  authorId: string;
+  previewPath: string | null;
+  status: SchematicStatus | string;
+  deletedAt: string | null;
+  viewerUserId: string | null;
+  isStaff: boolean;
+}): Promise<string | null> {
+  return resolveAuthorizedPreviewUrlCached(
+    params.authorId,
+    params.previewPath,
+    String(params.status),
+    params.deletedAt,
+    params.viewerUserId,
+    params.isStaff
+  );
+}
 
 export async function verifyUploadedStorageObject(params: {
   bucket: "schematics" | "schematic_previews";

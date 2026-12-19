@@ -102,6 +102,7 @@ export function SchematicCardLive({
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#22273a] pt-3 text-xs text-[#adb6cf]">
             <Link
               href={`/members/${schematic.author.username}`}
+              prefetch={false}
               className="inline-flex items-center gap-2 hover:text-[#f1f3f9]"
             >
               <UserAvatar
@@ -192,6 +193,7 @@ export function SchematicCardLive({
         <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#22273a] pt-3 text-xs text-[#adb6cf]">
           <Link
             href={`/members/${schematic.author.username}`}
+            prefetch={false}
             className="inline-flex min-w-0 items-center gap-2 hover:text-[#f1f3f9]"
           >
             <UserAvatar

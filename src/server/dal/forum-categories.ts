@@ -1,5 +1,7 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { createPublicAnonClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { translateForumDbError } from "@/server/dal/forum-errors";
 import type { Database } from "@/types/database";
@@ -19,6 +21,37 @@ export function mapCategoryRow(row: CategoryRow): ForumCategoryItem {
   };
 }
 
+async function fetchActiveCategoriesPublic(): Promise<ForumCategoryItem[]> {
+  if (!isSupabaseConfigured()) {
+    return [];
+  }
+
+  const supabase = createPublicAnonClient();
+  const { data, error, status } = await supabase
+    .from("forum_categories")
+    .select(
+      "id, name, slug, description, icon, display_order, is_active, created_at, updated_at"
+    )
+    .eq("is_active", true)
+    .order("display_order", { ascending: true })
+    .order("name", { ascending: true });
+
+  if (error) {
+    translateForumDbError(error, "listCategories", status);
+  }
+
+  return (data ?? []).map(mapCategoryRow);
+}
+
+const getCachedActiveForumCategories = unstable_cache(
+  fetchActiveCategoriesPublic,
+  ["forum-active-categories-v1"],
+  {
+    revalidate: 300,
+    tags: ["forum-categories"],
+  }
+);
+
 export async function listCategories(options?: {
   includeInactive?: boolean;
 }): Promise<ForumCategoryItem[]> {
@@ -26,18 +59,30 @@ export async function listCategories(options?: {
     return [];
   }
 
+  if (!options?.includeInactive) {
+    try {
+      return await getCachedActiveForumCategories();
+    } catch (err) {
+      // Fallback for non-Next.js test runners where incrementalCache is absent
+      if (
+        err instanceof Error &&
+        err.message.includes("incrementalCache missing")
+      ) {
+        return fetchActiveCategoriesPublic();
+      }
+      throw err;
+    }
+  }
+
   const supabase = await createClient();
-  let query = supabase
+  const { data, error, status } = await supabase
     .from("forum_categories")
-    .select("id, name, slug, description, icon, display_order, is_active, created_at, updated_at")
+    .select(
+      "id, name, slug, description, icon, display_order, is_active, created_at, updated_at"
+    )
     .order("display_order", { ascending: true })
     .order("name", { ascending: true });
 
-  if (!options?.includeInactive) {
-    query = query.eq("is_active", true);
-  }
-
-  const { data, error, status } = await query;
   if (error) {
     translateForumDbError(error, "listCategories", status);
   }
@@ -52,11 +97,20 @@ export async function getCategoryBySlug(
     return null;
   }
 
+  const normalized = slug.trim().toLowerCase();
+  const active = await listCategories({ includeInactive: false });
+  const hit = active.find((c) => c.slug === normalized);
+  if (hit) {
+    return hit;
+  }
+
   const supabase = await createClient();
   const { data, error, status } = await supabase
     .from("forum_categories")
-    .select("id, name, slug, description, icon, display_order, is_active, created_at, updated_at")
-    .eq("slug", slug.trim().toLowerCase())
+    .select(
+      "id, name, slug, description, icon, display_order, is_active, created_at, updated_at"
+    )
+    .eq("slug", normalized)
     .maybeSingle();
 
   if (error) {
@@ -80,8 +134,12 @@ export async function manageCategoryRpc(input: {
     p_is_active: input.isActive,
   });
 
-  if (error) {
-    translateForumDbError(error, "manageCategoryRpc", status);
+  if (error || !data) {
+    translateForumDbError(
+      error ?? { message: "Category update failed." },
+      "manageCategoryRpc",
+      status
+    );
   }
 
   return mapCategoryRow(data);

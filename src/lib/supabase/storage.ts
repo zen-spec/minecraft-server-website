@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, hasSupabaseSecretKey } from "@/lib/supabase/admin";
@@ -66,7 +67,20 @@ export function createAvatarSignedUrlResolver(deps: AvatarSignerDeps) {
   };
 }
 
-export const resolveAuthorizedAvatarUrl = createAvatarSignedUrlResolver({
+const resolveAuthorizedAvatarUrlCached = cache(
+  async (
+    profileId: string,
+    avatarPath: string | null,
+    isPublic: boolean,
+    viewerUserId: string | null
+  ) =>
+    resolveAuthorizedAvatarUrlImpl(
+      { id: profileId, avatarPath, isPublic },
+      viewerUserId
+    )
+);
+
+const resolveAuthorizedAvatarUrlImpl = createAvatarSignedUrlResolver({
   isConfigured: isSupabaseConfigured,
   hasSecretKey: hasSupabaseSecretKey,
   signWithAdmin: async (path, expiresIn) => {
@@ -84,3 +98,15 @@ export const resolveAuthorizedAvatarUrl = createAvatarSignedUrlResolver({
     return error || !data?.signedUrl ? null : data.signedUrl;
   },
 });
+
+export async function resolveAuthorizedAvatarUrl(
+  profile: { id: string; avatarPath: string | null; isPublic: boolean },
+  viewerUserId: string | null
+): Promise<string | null> {
+  return resolveAuthorizedAvatarUrlCached(
+    profile.id,
+    profile.avatarPath,
+    profile.isPublic,
+    viewerUserId
+  );
+}
